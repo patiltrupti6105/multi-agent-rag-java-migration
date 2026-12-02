@@ -1,1 +1,2 @@
 repo,base_commit,num_java_files,num_loc,num_pom_xml,num_src_test_java_files,num_test_cases,license,jdk17_compile_status,jdk17_test_status,jdk17_build_seconds,observed_pom_count,screening_recommendation,screening_error,external_services_review,manual_split
+15093015999/EJServer,7e51c59e090484ae4573290099b6936855554064,68,10089,1,1,1,MIT,pass,pass,28.278,1,does_not_meet_automatic_filters,,,
