@@ -1,0 +1,20 @@
+# Copy this file to rc-NNN.yaml and replace each TODO before using the card.
+id: rc-NNN
+title: TODO - short issue title
+applies:
+  jdk_from: null
+  jdk_to: null
+  tags: []
+symptoms:
+  - "UNVERIFIED: add an observed or source-supported error message."
+cause: >-
+  UNVERIFIED: explain the cause and attach the authoritative source.
+fix: >-
+  UNVERIFIED: describe a fix only after verifying it against the target
+  project's versions and namespace.
+before_after: |
+  UNVERIFIED: add a checked before/after example, or state why none is included.
+pitfalls:
+  - "UNVERIFIED: add only a pitfall supported by a source or reproduced test."
+sources:
+  - "UNVERIFIED: add a direct authoritative source URL."

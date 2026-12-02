@@ -1,0 +1,33 @@
+id: rc-001
+title: JAXB is no longer bundled with JDK 11 and later
+applies:
+  jdk_from: 11
+  jdk_to: 17
+  tags: [jaxb, java-ee-removal]
+symptoms:
+  - >-
+    Code that references JAXB classes does not compile under JDK 11 without
+    build changes; exact Maven diagnostic wording is project-specific.
+  - >-
+    UNVERIFIED: collect the exact compiler or runtime error from a practice
+    project before adding error-string retrieval examples.
+cause: >-
+  Oracle's JDK migration guide states that the Java EE and CORBA modules,
+  including java.xml.bind (JAXB), were removed in JDK 11. It also states that
+  code referencing those classes will not compile without build changes, and
+  class-path applications can fail at runtime when deployment is unchanged.
+fix: >-
+  Oracle's guide says JAXB can be downloaded from Maven. The artifact names,
+  namespace, versions, and runtime dependency needed for a particular project
+  remain UNVERIFIED and must be checked against authoritative project
+  documentation before proposing a concrete dependency change.
+before_after: |
+  UNVERIFIED: add a before/after dependency example only after selecting and
+  verifying the exact JAXB API/runtime coordinates and reproducing the fix.
+pitfalls:
+  - >-
+    Do not apply a dependency/version recipe until the project's JAXB package
+    namespace and compatible API/runtime versions have been checked.
+sources:
+  - https://docs.oracle.com/en/java/javase/11/migrate/index.html
+  - https://openjdk.org/jeps/320

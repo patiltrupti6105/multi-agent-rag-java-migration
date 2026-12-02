@@ -1,8 +1,7 @@
-# Core dependencies
-python-dotenv>=1.0.0
-
-# Add LLM, RAG, and testing packages as needed, e.g.:
-# openai>=1.0.0
-# langchain>=0.3.0
-# chromadb>=0.5.0
-# pytest>=8.0.0
+# Day 1 foundation only; add provider, retrieval, and orchestration libraries
+# when the corresponding implementation work begins.
+pydantic>=2.7,<3.0
+pytest>=8.0
+python-dotenv>=1.0,<2.0
+langchain-google-genai>=4.5.4,<5.0
+PyYAML>=6.0,<7.0

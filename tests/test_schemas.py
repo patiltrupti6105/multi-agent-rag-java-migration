@@ -1,0 +1,69 @@
+"""Validation tests for the shared edit schemas."""
+
+import pytest
+from pydantic import ValidationError
+
+from src.schemas import EditSet, FileChange
+
+
+def test_file_change_accepts_required_fields() -> None:
+    change = FileChange(path="pom.xml", new_content="<project />", reason="Update build")
+
+    assert change.path == "pom.xml"
+    assert change.new_content == "<project />"
+    assert change.reason == "Update build"
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"new_content": "content", "reason": "because"},
+        {"path": "pom.xml", "reason": "because"},
+        {"path": "pom.xml", "new_content": "content"},
+    ],
+)
+def test_file_change_requires_each_field(payload: dict[str, str]) -> None:
+    with pytest.raises(ValidationError):
+        FileChange(**payload)
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"path": 42, "new_content": "content", "reason": "because"},
+        {"path": "pom.xml", "new_content": 42, "reason": "because"},
+        {"path": "pom.xml", "new_content": "content", "reason": []},
+    ],
+)
+def test_file_change_rejects_wrong_field_types(payload: dict[str, object]) -> None:
+    with pytest.raises(ValidationError):
+        FileChange(**payload)
+
+
+def test_edit_set_accepts_simplified_contract() -> None:
+    editset = EditSet(
+        changes=[
+            {"path": "src/main/App.java", "new_content": "class App {}", "reason": "Example"}
+        ],
+        summary="Update the example class.",
+    )
+
+    assert len(editset.changes) == 1
+    assert editset.changes[0].path == "src/main/App.java"
+    assert editset.summary == "Update the example class."
+    assert set(EditSet.model_fields) == {"changes", "summary"}
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"summary": "No changes"},
+        {"changes": []},
+        {"changes": "not a list", "summary": "Invalid"},
+        {"changes": [], "summary": "   "},
+        {"changes": [], "summary": "Valid", "extra_field": "not allowed"},
+    ],
+)
+def test_edit_set_validates_required_fields_types_and_contract(payload: dict[str, object]) -> None:
+    with pytest.raises(ValidationError):
+        EditSet(**payload)
