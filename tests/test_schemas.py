@@ -14,6 +14,14 @@ def test_file_change_accepts_required_fields() -> None:
     assert change.reason == "Update build"
 
 
+def test_file_change_preserves_complete_replacement_content() -> None:
+    content = "\n  class Example { String value = \"é\"; }  \n"
+
+    change = FileChange(path="src/Example.java", new_content=content, reason="Keep exact text")
+
+    assert change.new_content == content
+
+
 @pytest.mark.parametrize(
     "payload",
     [
