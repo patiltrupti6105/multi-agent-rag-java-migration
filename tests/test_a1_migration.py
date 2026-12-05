@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from src import contracts
+from src.llm.client import AskResult, LLMClientError
 from src.migration.engine import DEFAULT_MAX_ATTEMPTS
 from src.schemas import EditSet, FileChange
 
@@ -54,6 +55,10 @@ def _editset(pom: str = POM_17) -> EditSet:
     )
 
 
+def _ask_result(output: object, *, call_count: int = 1) -> AskResult:
+    return AskResult(output, None, None, call_count, None)
+
+
 def _maven(*, ok: bool, status: str = "success", errors: list[str] | None = None) -> dict[str, object]:
     return {
         "ok": ok,
@@ -95,7 +100,7 @@ def test_first_attempt_migrates_using_shared_components_and_preserves_original(m
     original_test = (source / "src/test/java/example/AppTest.java").read_bytes()
     workspaces = _mock_workspace(monkeypatch, tmp_path, source)
     prompts: list[str] = []
-    monkeypatch.setattr(contracts, "ask", lambda prompt: prompts.append(prompt) or _editset())
+    monkeypatch.setattr(contracts, "ask_with_usage", lambda prompt, **_: prompts.append(prompt) or _ask_result(_editset()))
     monkeypatch.setattr(contracts, "run_maven", lambda *args, **kwargs: _maven(ok=True))
     monkeypatch.setattr(contracts, "search", lambda *_args, **_kwargs: pytest.fail("A1 must not use RAG"))
     monkeypatch.setattr(contracts, "get_knowledge", lambda *_args, **_kwargs: pytest.fail("A1 must not use RAG"))
@@ -105,6 +110,14 @@ def test_first_attempt_migrates_using_shared_components_and_preserves_original(m
     assert result["success"] is True
     assert result["status"] == "success"
     assert result["attempts"] == result["validation_attempts"] == 1
+    assert result["llm_call_count"] == 1
+    assert result["prompt_tokens"] is None
+    assert result["completion_tokens"] is None
+    assert result["total_tokens"] is None
+    assert result["maven_execution_seconds"] >= 0
+    assert result["started_at"] and result["ended_at"]
+    assert result["duration_seconds"] >= 0
+    assert result["retrieval_history"] == []
     assert len(result["attempt_history"]) == 1
     assert result["attempt_history"][0]["summary"] == "Update compiler configuration"
     assert result["changed_files"] == ["pom.xml"]
@@ -145,7 +158,7 @@ def test_failed_validation_is_included_in_repair_prompt(monkeypatch, tmp_path, f
     _mock_workspace(monkeypatch, tmp_path, source)
     prompts: list[str] = []
     responses = iter([_editset(), _editset()])
-    monkeypatch.setattr(contracts, "ask", lambda prompt: prompts.append(prompt) or next(responses))
+    monkeypatch.setattr(contracts, "ask_with_usage", lambda prompt, **_: prompts.append(prompt) or _ask_result(next(responses)))
     outcomes = iter([_maven(ok=False, status=failure_status, errors=[diagnostic]), _maven(ok=True)])
     monkeypatch.setattr(contracts, "run_maven", lambda *args, **kwargs: next(outcomes))
 
@@ -163,7 +176,7 @@ def test_missing_java_17_setting_is_repaired_even_if_maven_passes(monkeypatch, t
     _mock_workspace(monkeypatch, tmp_path, source)
     prompts: list[str] = []
     responses = iter([EditSet(changes=[], summary="No changes"), _editset()])
-    monkeypatch.setattr(contracts, "ask", lambda prompt: prompts.append(prompt) or next(responses))
+    monkeypatch.setattr(contracts, "ask_with_usage", lambda prompt, **_: prompts.append(prompt) or _ask_result(next(responses)))
     monkeypatch.setattr(contracts, "run_maven", lambda *args, **kwargs: _maven(ok=True))
 
     result = contracts.run_migration(str(source), "A1", 2)
@@ -179,12 +192,12 @@ def test_stops_after_configured_maximum_attempts(monkeypatch, tmp_path):
     _mock_workspace(monkeypatch, tmp_path, source)
     ask_count = 0
 
-    def ask(_prompt):
+    def ask(_prompt, **_kwargs):
         nonlocal ask_count
         ask_count += 1
-        return _editset()
+        return _ask_result(_editset())
 
-    monkeypatch.setattr(contracts, "ask", ask)
+    monkeypatch.setattr(contracts, "ask_with_usage", ask)
     monkeypatch.setattr(contracts, "run_maven", lambda *args, **kwargs: _maven(ok=False, status="failure", errors=["compile failed"]))
 
     result = contracts.run_migration(str(source), "A1", 7)
@@ -200,7 +213,7 @@ def test_attempt_limit_can_be_configured_without_changing_contract(monkeypatch, 
     source = _make_project(tmp_path / "source")
     _mock_workspace(monkeypatch, tmp_path, source)
     monkeypatch.setenv("A1_MAX_ATTEMPTS", "2")
-    monkeypatch.setattr(contracts, "ask", lambda _prompt: _editset())
+    monkeypatch.setattr(contracts, "ask_with_usage", lambda _prompt, **_: _ask_result(_editset()))
     monkeypatch.setattr(contracts, "run_maven", lambda *args, **kwargs: _maven(ok=False, status="failure"))
 
     result = contracts.run_migration(str(source), "A1", 1)
@@ -211,26 +224,27 @@ def test_attempt_limit_can_be_configured_without_changing_contract(monkeypatch, 
 
 @pytest.mark.parametrize(
     ("response", "expected_status"),
-    [("not an edit set", "llm_error"), (RuntimeError("provider unavailable"), "llm_error")],
+    [("not an edit set", "llm_error"), (LLMClientError("provider unavailable", call_count=2), "llm_error")],
     ids=["invalid-structured-output", "gemini-api-failure"],
 )
 def test_invalid_or_failed_gemini_response_stops_safely(monkeypatch, tmp_path, response, expected_status):
     source = _make_project(tmp_path / "source")
     _mock_workspace(monkeypatch, tmp_path, source)
 
-    def ask(_prompt):
+    def ask(_prompt, **_kwargs):
         if isinstance(response, Exception):
             raise response
-        return response
+        return _ask_result(response)
 
-    monkeypatch.setattr(contracts, "ask", ask)
+    monkeypatch.setattr(contracts, "ask_with_usage", ask)
     maven_calls: list[bool] = []
     monkeypatch.setattr(contracts, "run_maven", lambda *args, **kwargs: maven_calls.append(True) or _maven(ok=True))
 
     result = contracts.run_migration(str(source), "A1", 1)
 
     assert result["status"] == expected_status
-    assert result["attempts"] == 1
+    assert result["attempts"] == 0
+    assert result["llm_call_count"] == getattr(response, "call_count", 1)
     assert result["validation_attempts"] == 0
     assert not maven_calls
 
@@ -238,7 +252,7 @@ def test_invalid_or_failed_gemini_response_stops_safely(monkeypatch, tmp_path, r
 def test_editor_rejection_stops_without_running_maven(monkeypatch, tmp_path):
     source = _make_project(tmp_path / "source")
     _mock_workspace(monkeypatch, tmp_path, source)
-    monkeypatch.setattr(contracts, "ask", lambda _prompt: _editset())
+    monkeypatch.setattr(contracts, "ask_with_usage", lambda _prompt, **_: _ask_result(_editset()))
     monkeypatch.setattr(
         contracts,
         "apply_edits",
@@ -259,7 +273,7 @@ def test_test_files_are_read_only_even_if_llm_proposes_changes(monkeypatch, tmp_
     _mock_workspace(monkeypatch, tmp_path, source)
     test_path = "src/test/java/example/AppTest.java"
     change = FileChange(path=test_path, new_content="class Changed {}", reason="unsafe")
-    monkeypatch.setattr(contracts, "ask", lambda _prompt: EditSet(changes=[change], summary="bad"))
+    monkeypatch.setattr(contracts, "ask_with_usage", lambda _prompt, **_: _ask_result(EditSet(changes=[change], summary="bad")))
     monkeypatch.setattr(contracts, "run_maven", lambda *args, **kwargs: pytest.fail("Maven must not run"))
 
     result = contracts.run_migration(str(source), "A1", 1)
@@ -274,7 +288,7 @@ def test_pom_cannot_disable_maven_test_execution(monkeypatch, tmp_path):
     skipping_pom = POM_17.replace(
         "<properties>", "<properties><maven.test.skip>true</maven.test.skip>"
     )
-    monkeypatch.setattr(contracts, "ask", lambda _prompt: _editset(skipping_pom))
+    monkeypatch.setattr(contracts, "ask_with_usage", lambda _prompt, **_: _ask_result(_editset(skipping_pom)))
     monkeypatch.setattr(contracts, "run_maven", lambda *_args, **_kwargs: pytest.fail("Maven must not run"))
 
     result = contracts.run_migration(str(source), "A1", 1)
@@ -286,7 +300,7 @@ def test_pom_cannot_disable_maven_test_execution(monkeypatch, tmp_path):
 def test_repeated_runs_receive_independent_workspaces(monkeypatch, tmp_path):
     source = _make_project(tmp_path / "source")
     workspaces = _mock_workspace(monkeypatch, tmp_path, source)
-    monkeypatch.setattr(contracts, "ask", lambda _prompt: _editset())
+    monkeypatch.setattr(contracts, "ask_with_usage", lambda _prompt, **_: _ask_result(_editset()))
     monkeypatch.setattr(contracts, "run_maven", lambda *args, **kwargs: _maven(ok=True))
 
     first = contracts.run_migration(str(source), "A1", 1)
@@ -314,7 +328,7 @@ def test_incompatible_maven_runtime_is_reported_before_llm_call(monkeypatch, tmp
     _mock_workspace(monkeypatch, tmp_path, source)
     runtime = {**RUNTIME_17, "java_version": "11.0.24", "java_major": 11, "compatible_java17": False}
     monkeypatch.setattr(contracts, "inspect_maven_runtime", lambda _workspace: runtime)
-    monkeypatch.setattr(contracts, "ask", lambda *_: pytest.fail("LLM must not run on incompatible Java"))
+    monkeypatch.setattr(contracts, "ask_with_usage", lambda *_args, **_kwargs: pytest.fail("LLM must not run on incompatible Java"))
 
     result = contracts.run_migration(str(source), "A1", 1)
 
@@ -333,7 +347,7 @@ def test_real_workspace_manager_scanner_editor_and_context_are_integrated(monkey
 
     monkeypatch.setattr(workspace_module.tempfile, "tempdir", str(scratch_root))
     monkeypatch.setattr(contracts, "inspect_maven_runtime", lambda _workspace: dict(RUNTIME_17))
-    monkeypatch.setattr(contracts, "ask", lambda _prompt: _editset())
+    monkeypatch.setattr(contracts, "ask_with_usage", lambda _prompt, **_: _ask_result(_editset()))
     monkeypatch.setattr(contracts, "run_maven", lambda *_args, **_kwargs: _maven(ok=True))
 
     result = contracts.run_migration(str(source), "A1", 3)
