@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from src.schemas import EditSet, FileChange
+from src.schemas import A2EditSet, EditSet, FileChange
 
 
 def test_file_change_accepts_required_fields() -> None:
@@ -60,6 +60,18 @@ def test_edit_set_accepts_simplified_contract() -> None:
     assert editset.changes[0].path == "src/main/App.java"
     assert editset.summary == "Update the example class."
     assert set(EditSet.model_fields) == {"changes", "summary"}
+
+
+def test_a2_edit_set_extends_the_a1_schema_only_with_used_ids() -> None:
+    payload = {"changes": [], "summary": "No changes"}
+
+    a1 = EditSet.model_validate(payload)
+    a2 = A2EditSet.model_validate(payload)
+
+    assert set(EditSet.model_fields) == {"changes", "summary"}
+    assert set(A2EditSet.model_fields) == {"changes", "summary", "used_knowledge_ids"}
+    assert a2.used_knowledge_ids == []
+    assert a1.model_dump() == {"changes": [], "summary": "No changes"}
 
 
 @pytest.mark.parametrize(

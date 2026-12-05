@@ -24,3 +24,10 @@ class EditSet(BaseModel):
 
     changes: list[FileChange]
     summary: str = Field(min_length=1, description="Short summary of the changes")
+
+
+class A2EditSet(EditSet):
+    """A2 response schema with model-reported retrieval references."""
+
+    # Optional so a valid A2 edit proposal remains usable when the model omits it.
+    used_knowledge_ids: list[str] = Field(default_factory=list)

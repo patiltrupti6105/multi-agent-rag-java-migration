@@ -41,7 +41,7 @@ def test_contract_signatures_have_expected_parameters() -> None:
         "get_knowledge": ["keywords_or_errors"],
         "ask": ["prompt"],
         "build_context": ["workspace", "scan", "errors"],
-        "run_migration": ["project", "approach", "run_no"],
+        "run_migration": ["project", "approach", "run_no", "retriever", "knowledge_token_budget"],
     }
 
     assert {name: list(signature(getattr(contracts, name)).parameters) for name in expected} == expected

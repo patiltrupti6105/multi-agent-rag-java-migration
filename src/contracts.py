@@ -16,6 +16,8 @@ from .workspace import copy_project as _copy_project
 from .migration import apply_edits as _apply_edits
 from .migration import build_context as _build_context
 from .llm.client import ask as _ask
+from .rag.retriever import Retriever
+from .migration.engine import DEFAULT_KNOWLEDGE_TOKEN_BUDGET
 
 Approach = Literal["A1", "A2", "A3"]
 
@@ -156,6 +158,13 @@ def ask(prompt: str) -> EditSet:
     return _ask(prompt)
 
 
+def ask_with_usage(prompt: str, *, schema: type[EditSet] = EditSet):
+    """Ask Gemini for edits plus provider-reported token usage."""
+    from .llm.client import ask_with_usage as _ask_with_usage
+
+    return _ask_with_usage(prompt, schema=schema)
+
+
 def build_context(
     workspace: str | Path,
     scan: Mapping[str, object],
@@ -165,8 +174,21 @@ def build_context(
     return _build_context(workspace, scan, errors)
 
 
-def run_migration(project: str, approach: Approach, run_no: int) -> dict[str, object]:
+def run_migration(
+    project: str,
+    approach: Approach,
+    run_no: int,
+    *,
+    retriever: Retriever | None = None,
+    knowledge_token_budget: int = DEFAULT_KNOWLEDGE_TOKEN_BUDGET,
+) -> dict[str, object]:
     """Run the shared migration workflow for the selected approach."""
     from .migration.engine import run_migration as _run_migration
 
-    return _run_migration(project, approach, run_no)
+    return _run_migration(
+        project,
+        approach,
+        run_no,
+        retriever=retriever,
+        knowledge_token_budget=knowledge_token_budget,
+    )
