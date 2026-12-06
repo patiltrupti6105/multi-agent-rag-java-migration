@@ -1,25 +1,47 @@
-"""Typed, deterministic contracts for the three project contributors.
+"""Typed contracts for contributors and their local implementations.
 
-Every function in this module is a local fake. None reads or writes project
-files, invokes Maven, or contacts an external service.
+Most functions remain sample fakes. Workspace creation, project scanning,
+Maven execution, file editing, and context building delegate to local modules.
+No provider is called.
 """
 
 from pathlib import Path
 from typing import Literal, Mapping, Sequence, TypedDict
 
 from .schemas import EditSet, FileChange
+from .scanner import scan_project as _scan_project
+from .validator import inspect_maven_runtime as _inspect_maven_runtime
+from .validator import run_maven as _run_maven
+from .workspace import copy_project as _copy_project
+from .migration import apply_edits as _apply_edits
+from .migration import build_context as _build_context
+from .llm.client import ask as _ask
+from .rag.retriever import Retriever
+from .migration.engine import DEFAULT_KNOWLEDGE_TOKEN_BUDGET
 
 Approach = Literal["A1", "A2", "A3"]
 
 
 class MavenResult(TypedDict):
-    """Stable shape of a Maven execution result."""
+    """Stable shape of a Maven execution result and captured process output."""
 
     ok: bool
     errors: list[str]
     tests_run: int
+    tests_failed: int
+    tests_errored: int
+    tests_skipped: int
     failed: int
+    test_counts_source: str
+    test_report_warnings: list[str]
+    maven_status: Literal["success", "failure", "timeout", "error"]
     log: str
+    command: list[str]
+    exit_code: int | None
+    stdout: str
+    stderr: str
+    duration_seconds: float
+    status: Literal["success", "failure", "timeout", "error"]
 
 
 class ScoreResult(TypedDict):
@@ -46,22 +68,20 @@ class LoggedRow(TypedDict):
 
 
 def copy_project(src: str | Path) -> Path:
-    """Return the predictable fake workspace path for a source project."""
-    return Path("fake_workspace") / Path(src).name
+    """Copy a project into a unique isolated workspace."""
+    return _copy_project(src)
 
 
 def run_maven(
     workspace: str | Path, goal: str, timeout: int = 600
 ) -> MavenResult:
-    """Return a successful sample Maven result without running Maven."""
-    del workspace, goal, timeout
-    return {
-        "ok": True,
-        "errors": [],
-        "tests_run": 3,
-        "failed": 0,
-        "log": "[INFO] Fake Maven run completed successfully.",
-    }
+    """Run an allowlisted Maven goal in the supplied workspace."""
+    return _run_maven(workspace, goal, timeout)
+
+
+def inspect_maven_runtime(workspace: str | Path, timeout: int = 15) -> dict[str, object]:
+    """Inspect the Java version used by the Maven launcher on PATH."""
+    return _inspect_maven_runtime(workspace, timeout)
 
 
 def score(
@@ -109,19 +129,13 @@ def git_diff(workspace: str | Path) -> str:
 
 
 def scan_project(workspace: str | Path) -> dict[str, object]:
-    """Return a small sample scan summary without traversing the workspace."""
-    del workspace
-    return {"files": ["pom.xml", "src/main/java/App.java"], "risk_signals": []}
+    """Inventory a Maven project and report Java 8 to 17 migration signals."""
+    return _scan_project(workspace)
 
 
 def apply_edits(workspace: str | Path, editset: EditSet) -> dict[str, object]:
-    """Describe a sample edit application without changing files."""
-    del workspace
-    return {
-        "applied": False,
-        "paths": [change.path for change in editset.changes],
-        "message": "Stub only; no files were changed.",
-    }
+    """Validate and atomically replace requested workspace files."""
+    return _apply_edits(workspace, editset)
 
 
 def search(query: str, k: int = 5) -> list[tuple[str, str]]:
@@ -140,18 +154,15 @@ def get_knowledge(
 
 
 def ask(prompt: str) -> EditSet:
-    """Return a fixed sample edit response without calling an LLM."""
-    del prompt
-    return EditSet(
-        changes=[
-            FileChange(
-                path="pom.xml",
-                new_content="<!-- sample replacement -->",
-                reason="Demonstrates the shared edit contract.",
-            )
-        ],
-        summary="Sample edit set from the local stub.",
-    )
+    """Ask the configured Gemini client for a validated EditSet."""
+    return _ask(prompt)
+
+
+def ask_with_usage(prompt: str, *, schema: type[EditSet] = EditSet):
+    """Ask Gemini for edits plus provider-reported token usage."""
+    from .llm.client import ask_with_usage as _ask_with_usage
+
+    return _ask_with_usage(prompt, schema=schema)
 
 
 def build_context(
@@ -159,17 +170,25 @@ def build_context(
     scan: Mapping[str, object],
     errors: Sequence[str],
 ) -> str:
-    """Return a fixed sample prompt context without reading project files."""
-    del workspace, scan, errors
-    return "Sample project context (stub)."
+    """Assemble bounded migration context from scanner output and workspace files."""
+    return _build_context(workspace, scan, errors)
 
 
-def run_migration(project: str, approach: Approach, run_no: int) -> dict[str, object]:
-    """Return a predictable placeholder run result without migrating code."""
-    return {
-        "project": project,
-        "approach": approach,
-        "run_no": run_no,
-        "success": False,
-        "status": "stub",
-    }
+def run_migration(
+    project: str,
+    approach: Approach,
+    run_no: int,
+    *,
+    retriever: Retriever | None = None,
+    knowledge_token_budget: int = DEFAULT_KNOWLEDGE_TOKEN_BUDGET,
+) -> dict[str, object]:
+    """Run the shared migration workflow for the selected approach."""
+    from .migration.engine import run_migration as _run_migration
+
+    return _run_migration(
+        project,
+        approach,
+        run_no,
+        retriever=retriever,
+        knowledge_token_budget=knowledge_token_budget,
+    )
