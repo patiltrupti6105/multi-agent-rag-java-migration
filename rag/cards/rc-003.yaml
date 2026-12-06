@@ -1,0 +1,36 @@
+id: rc-003
+title: JDK 17 strongly encapsulates JDK internals from reflective access
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [reflection, modules, strong-encapsulation, jep-403]
+symptoms:
+  - >-
+    A library or application that reflectively accesses non-public members of
+    JDK packages may throw java.lang.reflect.InaccessibleObjectException on
+    JDK 17 where earlier JDKs allowed the access with warnings.
+cause: >-
+  JEP 403 makes strong encapsulation of JDK internals the default in JDK 17.
+  The Java 17 migration guide states that reflective access to non-public
+  fields and methods in java.* APIs is no longer permitted by default.
+fix: >-
+  Prefer upgrading the offending library or changing the application to use
+  supported public APIs. If an upgrade is not immediately possible, use a
+  narrowly scoped --add-opens option only for the identified module/package
+  and only as a documented compatibility workaround.
+before_after: |
+  Before: reflective access depends on an encapsulation exception that is no
+  longer available by default in JDK 17.
+  After: the dependency uses supported APIs, or a narrowly scoped opening is
+  documented and applied for the proven module/package.
+pitfalls:
+  - >-
+    Do not add broad --add-opens flags without tracing which library requires
+    the access; treat them as a compatibility workaround, not the migration.
+  - >-
+    JEP 403 retains critical internal APIs such as sun.misc.Unsafe; do not
+    generalize this rule to claim every internal API was removed.
+sources:
+  - https://openjdk.org/jeps/403
+  - https://docs.oracle.com/en/java/javase/17/migrate/migrating-jdk-8-later-jdk-releases.html
+  - https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/reflect/InaccessibleObjectException.html

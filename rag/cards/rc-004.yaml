@@ -1,0 +1,30 @@
+id: rc-004
+title: The --illegal-access option no longer relaxes encapsulation on JDK 17
+applies:
+  jdk_from: 9
+  jdk_to: 17
+  tags: [jvm-options, reflection, strong-encapsulation, jep-403]
+symptoms:
+  - >-
+    A launch script still supplies --illegal-access=permit, warn, debug, or deny
+    and expects it to enable or control reflective access to JDK internals on
+    JDK 17. JDK 17 accepts the option but warns that it has no effect.
+cause: >-
+  The --illegal-access launcher option was deprecated in JDK 16 and made
+  obsolete by JEP 403 in JDK 17. On JDK 17 it is ignored apart from a warning.
+fix: >-
+  Remove reliance on --illegal-access. Upgrade the offending library or use
+  supported APIs. If a temporary workaround is required, identify the exact
+  module/package and use a narrowly scoped --add-opens or --add-exports option
+  appropriate to the access involved.
+before_after: |
+  Before: java --illegal-access=permit -jar app.jar
+  After: remove the ineffective flag; migrate the dependency or document the
+  minimal, evidence-based access option required by the application.
+pitfalls:
+  - >-
+    Do not replace --illegal-access with a guessed --add-opens value. The module
+    and package must come from the failure evidence.
+sources:
+  - https://openjdk.org/jeps/403
+  - https://docs.oracle.com/en/java/javase/17/migrate/migrating-jdk-8-later-jdk-releases.html

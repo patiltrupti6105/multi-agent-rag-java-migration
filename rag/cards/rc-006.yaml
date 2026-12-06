@@ -1,0 +1,33 @@
+id: rc-006
+title: Check the JVM that Maven Surefire actually uses for tests
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [maven, surefire, toolchains, testing]
+symptoms:
+  - >-
+    Maven compilation succeeds, but tests run under a different JDK than the
+    intended Java 17 runtime or fail only in the forked test process.
+cause: >-
+  Surefire can fork test JVMs. When Maven Toolchains are configured, Surefire
+  uses the configured main toolchain by default; its jdkToolchain setting can
+  select a different test JVM. Therefore the JDK that starts Maven alone does
+  not establish which JVM ran the tests.
+fix: >-
+  Inspect the POM, Maven toolchains configuration, and Surefire configuration.
+  Configure the intended JDK for test execution, pin the Surefire version, and
+  record the JDK used for both Maven and the test fork in experiment results.
+before_after: |
+  Before: report only that mvn test passed.
+  After: confirm the Maven runtime and the Surefire test JVM both used the
+  intended JDK, then record the plugin/provider configuration and test result.
+pitfalls:
+  - >-
+    Surefire's documented toolchain minimums do not establish that every old
+    Surefire release works on every newer JDK. Check the project's actual
+    plugin/provider versions and reproduce the build.
+  - >-
+    Do not assume a Java 17 compiler target means tests executed on Java 17.
+sources:
+  - https://maven.apache.org/surefire/maven-surefire-plugin/examples/toolchains.html
+  - https://maven.apache.org/surefire/maven-surefire-plugin/usage.html
