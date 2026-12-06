@@ -11,23 +11,50 @@ import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Callable, Mapping, cast
 
-from src.schemas import EditSet
+from pydantic import BaseModel
+
+from src.schemas import A2EditSet, EditSet
 from src.utils.settings import Settings, get_settings
 
 
 class LLMClientError(RuntimeError):
     """Raised when Gemini fails to return a valid EditSet after retries."""
 
+    def __init__(
+        self,
+        message: str,
+        *,
+        call_count: int = 0,
+        tokens_in: int | None = None,
+        tokens_out: int | None = None,
+        tokens_total: int | None = None,
+        attempt_usage: tuple[dict[str, int | None], ...] = (),
+    ) -> None:
+        super().__init__(message)
+        self.call_count = call_count
+        self.tokens_in = tokens_in
+        self.tokens_out = tokens_out
+        self.tokens_total = tokens_total
+        self.attempt_usage = attempt_usage
+
 
 @dataclass(frozen=True)
 class AskResult:
     """Validated edit proposal and usage reported by the provider."""
 
-    editset: EditSet
+    editset: BaseModel
     tokens_in: int | None
     tokens_out: int | None
+    call_count: int = 1
+    tokens_total: int | None = None
+    attempt_usage: tuple[dict[str, int | None], ...] = ()
+
+    @property
+    def output(self) -> BaseModel:
+        """Return the validated structured output for non-edit agent calls."""
+        return self.editset
 
 
 def _create_chat_model(settings: Settings) -> Any:
@@ -62,6 +89,30 @@ def _token_count(raw_response: Any, key: str) -> int | None:
     return None
 
 
+def _attempt_usage(raw_response: Any, attempt: int) -> dict[str, int | None]:
+    tokens_in = _token_count(raw_response, "input_tokens")
+    tokens_out = _token_count(raw_response, "output_tokens")
+    tokens_total = _token_count(raw_response, "total_tokens")
+    if tokens_total is None and tokens_in is not None and tokens_out is not None:
+        tokens_total = tokens_in + tokens_out
+    return {
+        "attempt": attempt,
+        "tokens_in": tokens_in,
+        "tokens_out": tokens_out,
+        "tokens_total": tokens_total,
+    }
+
+
+def _aggregate_usage(
+    attempts: list[dict[str, int | None]], field: str
+) -> int | None:
+    """Return a sum only when every invocation reported that usage field."""
+    values = [attempt.get(field) for attempt in attempts]
+    if not values or any(value is None for value in values):
+        return None
+    return sum(value for value in values if value is not None)
+
+
 class GeminiClient:
     """Small retrying client that validates structured output and logs attempts."""
 
@@ -73,6 +124,7 @@ class GeminiClient:
         max_attempts: int = 5,
         retry_delay_seconds: float = 1.0,
         sleeper: Callable[[float], None] = time.sleep,
+        schema: type[BaseModel] = EditSet,
     ) -> None:
         if max_attempts < 1:
             raise ValueError("max_attempts must be at least 1")
@@ -80,7 +132,10 @@ class GeminiClient:
             raise ValueError("retry_delay_seconds cannot be negative")
         self.settings = settings or get_settings()
         self.model = model if model is not None else _create_chat_model(self.settings)
-        self.structured_model = self.model.with_structured_output(EditSet, include_raw=True)
+        if not isinstance(schema, type) or not issubclass(schema, BaseModel):
+            raise TypeError("schema must be a Pydantic BaseModel class")
+        self.schema = schema
+        self.structured_model = self.model.with_structured_output(schema, include_raw=True)
         self.max_attempts = max_attempts
         self.retry_delay_seconds = retry_delay_seconds
         self.sleeper = sleeper
@@ -113,10 +168,13 @@ class GeminiClient:
             raise ValueError("prompt must not be empty")
 
         last_error: Exception | None = None
+        call_count = 0
+        attempt_usage: list[dict[str, int | None]] = []
         for attempt in range(1, self.max_attempts + 1):
             response_text = ""
             raw_response: Any | None = None
             try:
+                call_count += 1
                 result = self.structured_model.invoke(prompt)
                 if not isinstance(result, Mapping):
                     raise TypeError("Structured Gemini response was not a mapping")
@@ -126,9 +184,11 @@ class GeminiClient:
                 if parsed is None:
                     detail = result.get("parsing_error") or "Gemini returned no parsed EditSet"
                     raise ValueError(str(detail))
-                editset = parsed if isinstance(parsed, EditSet) else EditSet.model_validate(parsed)
+                editset = parsed if isinstance(parsed, self.schema) else self.schema.model_validate(parsed)
             except Exception as exc:
                 last_error = exc
+                usage = _attempt_usage(raw_response, attempt)
+                attempt_usage.append(usage)
                 self._write_attempt(
                     {
                         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -138,14 +198,18 @@ class GeminiClient:
                         "response": self._safe_value(response_text),
                         "status": "error",
                         "error": self._safe_error(exc),
+                        **{key: value for key, value in usage.items() if key != "attempt"},
                     }
                 )
                 if attempt < self.max_attempts:
                     self.sleeper(self.retry_delay_seconds * attempt)
                 continue
 
-            tokens_in = _token_count(raw_response, "input_tokens")
-            tokens_out = _token_count(raw_response, "output_tokens")
+            usage = _attempt_usage(raw_response, attempt)
+            attempt_usage.append(usage)
+            tokens_in = _aggregate_usage(attempt_usage, "tokens_in")
+            tokens_out = _aggregate_usage(attempt_usage, "tokens_out")
+            tokens_total = _aggregate_usage(attempt_usage, "tokens_total")
             self._write_attempt(
                 {
                     "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -154,26 +218,38 @@ class GeminiClient:
                     "prompt": self._safe_value(prompt),
                     "response": self._safe_value(response_text),
                     "editset": self._safe_value(editset.model_dump(mode="json")),
-                    "tokens_in": tokens_in,
-                    "tokens_out": tokens_out,
+                    **{key: value for key, value in usage.items() if key != "attempt"},
                     "status": "success",
                 }
             )
-            return AskResult(editset=editset, tokens_in=tokens_in, tokens_out=tokens_out)
+            return AskResult(
+                editset=editset,
+                tokens_in=tokens_in,
+                tokens_out=tokens_out,
+                call_count=call_count,
+                tokens_total=tokens_total,
+                attempt_usage=tuple(attempt_usage),
+            )
 
         message = self._safe_error(last_error) if last_error else "unknown error"
+        schema_name = "EditSet" if self.schema in (EditSet, A2EditSet) else self.schema.__name__
         raise LLMClientError(
-            f"Gemini did not return a valid EditSet after {self.max_attempts} attempts: {message}"
+            f"Gemini did not return a valid {schema_name} after {self.max_attempts} attempts: {message}",
+            call_count=call_count,
+            tokens_in=_aggregate_usage(attempt_usage, "tokens_in"),
+            tokens_out=_aggregate_usage(attempt_usage, "tokens_out"),
+            tokens_total=_aggregate_usage(attempt_usage, "tokens_total"),
+            attempt_usage=tuple(attempt_usage),
         ) from None
 
     def ask(self, prompt: str) -> EditSet:
         """Ask Gemini while preserving the shared ``ask(prompt) -> EditSet`` contract."""
-        return self.ask_with_usage(prompt).editset
+        return cast(EditSet, self.ask_with_usage(prompt).editset)
 
 
-def ask_with_usage(prompt: str) -> AskResult:
+def ask_with_usage(prompt: str, *, schema: type[BaseModel] = EditSet) -> AskResult:
     """Use the configured Gemini client and return edits plus token counts."""
-    return GeminiClient().ask_with_usage(prompt)
+    return GeminiClient(schema=schema).ask_with_usage(prompt)
 
 
 def ask(prompt: str) -> EditSet:

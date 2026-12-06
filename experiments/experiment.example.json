@@ -1,0 +1,11 @@
+{
+  "experiment_id": "replace-with-a-unique-study-id",
+  "project_manifest": "projects.csv",
+  "approaches": ["A1", "A2", "A3"],
+  "repetitions": 3,
+  "first_run_no": 1,
+  "output_root": "../results",
+  "knowledge_token_budget": 3000,
+  "max_migration_attempts": 4,
+  "gemini_model": "replace-with-the-selected-model"
+}

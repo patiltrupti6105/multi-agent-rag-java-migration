@@ -24,6 +24,22 @@ def test_settings_load_google_api_key_and_selected_model_from_environment(monkey
     assert "local-test-key" not in repr(settings)
 
 
+def test_env_example_model_setting_uses_one_key_value_assignment() -> None:
+    env_example = Path(__file__).resolve().parents[1] / ".env.example"
+    assignments = [
+        line.strip()
+        for line in env_example.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+    model_assignments = [line for line in assignments if line.split("=", 1)[0] == "LLM_MODEL"]
+
+    assert len(model_assignments) == 1
+    key, value = model_assignments[0].split("=", 1)
+    assert key == "LLM_MODEL"
+    assert value.strip()
+    assert not value.lstrip().startswith("LLM_MODEL=")
+
+
 @pytest.mark.parametrize("missing", ["GOOGLE_API_KEY", "LLM_MODEL"])
 def test_settings_require_key_and_model(monkeypatch, missing: str) -> None:
     # Keep this test independent of a developer's local .env file: it verifies
