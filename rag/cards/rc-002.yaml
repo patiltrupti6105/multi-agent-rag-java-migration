@@ -1,0 +1,36 @@
+id: rc-002
+title: JAX-WS and CORBA APIs are no longer bundled with JDK 11+
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [jax-ws, saaj, corba, java-ee-removal]
+symptoms:
+  - >-
+    Source that imports classes from removed JAX-WS, SAAJ, or CORBA modules may
+    fail to compile on JDK 11 or later. Applications that rely on those classes
+    at runtime may fail to load them when no replacement is supplied. Exact
+    diagnostics depend on the project and its dependency setup.
+cause: >-
+  JEP 320 removed Java EE and CORBA modules from Java SE and the JDK in JDK 11.
+  The removed modules include java.xml.ws (JAX-WS, SAAJ, and Web Services
+  Metadata), java.corba, java.xml.ws.annotation, java.transaction, and
+  java.activation. JAXB is covered separately by rc-001.
+fix: >-
+  Locate the exact packages and APIs the project uses. Add a compatible,
+  separately maintained implementation to the build and runtime, or replace
+  the use with a supported alternative. Select coordinates and versions only
+  after checking the project's javax/jakarta namespace and compatibility needs.
+before_after: |
+  Before: the project relies on JDK-bundled JAX-WS or CORBA classes.
+  After: the project explicitly provides a compatible implementation or uses
+  a supported alternative. No dependency coordinates are prescribed here.
+pitfalls:
+  - >-
+    Do not assume that adding an API artifact alone supplies the runtime
+    implementation needed by the application.
+  - >-
+    Do not apply a blanket javax-to-jakarta rename; confirm the selected
+    implementation and the application's API namespace first.
+sources:
+  - https://openjdk.org/jeps/320
+  - https://docs.oracle.com/en/java/javase/17/migrate/removed-tools-and-components.html

@@ -50,3 +50,4 @@ Thumbs.db
 # Generated outputs (keep directory structure)
 results/*
 !results/.gitkeep
+data/knowledge_base/chroma/

@@ -1,0 +1,41 @@
+id: rc-005
+title: Use Maven Compiler Plugin release to target Java 17 APIs
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [maven, compiler-plugin, release, pom]
+symptoms:
+  - >-
+    A project builds with an unexpected source/bytecode target or compiles
+    against APIs newer than its intended Java target because its POM does not
+    explicitly configure the Java release.
+cause: >-
+  Apache's current Compiler Plugin documentation says its default source and
+  target settings are both 8, independent of the JDK running Maven. The Maven 3
+  compiler-plugin guide documents the release option from plugin version 3.6.
+fix: >-
+  For a Java 17 target, configure maven.compiler.release as 17 (or the plugin's
+  release parameter) and pin a compiler-plugin version that supports it. The
+  --release option checks language rules, generated class target, and the
+  public Java SE API of the selected release.
+before_after: |
+  Before:
+    <properties>
+      <maven.compiler.source>8</maven.compiler.source>
+      <maven.compiler.target>8</maven.compiler.target>
+    </properties>
+  After:
+    <properties>
+      <maven.compiler.release>17</maven.compiler.release>
+    </properties>
+  Pin and verify the compiler-plugin version in the project's plugin
+  management; the snippet omits that project-specific version.
+pitfalls:
+  - >-
+    The release option does not upgrade third-party dependencies or ensure
+    runtime compatibility; validate the application on the intended JDK.
+  - >-
+    Do not use a compiler-plugin version that predates release support (3.6).
+sources:
+  - https://maven.apache.org/plugins/maven-compiler-plugin/
+  - https://maven.apache.org/plugins/maven-compiler-plugin/examples/set-compiler-release.html
