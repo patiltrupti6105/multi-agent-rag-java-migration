@@ -2,19 +2,26 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 from dataclasses import dataclass
+from datetime import date
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
+from urllib.request import Request, urlopen
 
 import yaml
 from dotenv import load_dotenv
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CARD_DIR = PROJECT_ROOT / "rag" / "cards"
+DEFAULT_DOCUMENT_MANIFEST = PROJECT_ROOT / "rag" / "documents" / "sources.yaml"
 DEFAULT_DB_DIR = PROJECT_ROOT / "data" / "knowledge_base" / "chroma"
 DEFAULT_EMBEDDING_MODEL = "gemini-embedding-001"
 COLLECTION_NAME = "java-migration-guidance"
+DOCUMENT_CHUNK_WORDS = 450
+DOCUMENT_CHUNK_OVERLAP_WORDS = 60
 
 
 @dataclass(frozen=True)
@@ -24,6 +31,73 @@ class KnowledgeChunk:
     chunk_id: str
     document: str
     metadata: dict[str, Any]
+
+
+class _DocumentSectionParser(HTMLParser):
+    """Extract readable paragraphs and their nearest heading from HTML."""
+
+    _skip_tags = {"script", "style", "nav", "header", "footer", "noscript", "svg", "aside"}
+    _block_tags = {"p", "li", "pre", "td", "th", "dt", "dd", "blockquote"}
+    _heading_tags = {f"h{level}" for level in range(1, 7)}
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.sections: list[tuple[str, list[str]]] = []
+        self.current_heading = "Introduction"
+        self.skip_depth = 0
+        self.heading_tag: str | None = None
+        self.heading_parts: list[str] = []
+        self.block_tag: str | None = None
+        self.block_parts: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in self._skip_tags:
+            self.skip_depth += 1
+            return
+        if self.skip_depth:
+            return
+        if tag in self._heading_tags:
+            self._flush_block()
+            self.heading_tag = tag
+            self.heading_parts = []
+        elif tag in self._block_tags:
+            self._flush_block()
+            self.block_tag = tag
+            self.block_parts = []
+        elif tag == "br" and self.block_tag:
+            self.block_parts.append(" ")
+
+    def handle_endtag(self, tag: str) -> None:
+        if self.skip_depth:
+            if tag in self._skip_tags:
+                self.skip_depth -= 1
+            return
+        if tag == self.heading_tag:
+            heading = " ".join("".join(self.heading_parts).split())
+            if heading:
+                self.current_heading = heading
+            self.heading_tag = None
+            self.heading_parts = []
+        elif tag == self.block_tag:
+            self._flush_block()
+
+    def handle_data(self, data: str) -> None:
+        if self.skip_depth:
+            return
+        if self.heading_tag:
+            self.heading_parts.append(data)
+        elif self.block_tag:
+            self.block_parts.append(data)
+
+    def _flush_block(self) -> None:
+        text = " ".join("".join(self.block_parts).split())
+        if text:
+            if self.sections and self.sections[-1][0] == self.current_heading:
+                self.sections[-1][1].append(text)
+            else:
+                self.sections.append((self.current_heading, [text]))
+        self.block_tag = None
+        self.block_parts = []
 
 
 def _setting_path(name: str, default: Path) -> Path:
@@ -116,6 +190,88 @@ def load_verified_cards(card_dir: Path = DEFAULT_CARD_DIR) -> tuple[list[Knowled
     return chunks, skipped
 
 
+def _split_document_sections(
+    sections: list[tuple[str, list[str]]],
+    *,
+    max_words: int = DOCUMENT_CHUNK_WORDS,
+    overlap_words: int = DOCUMENT_CHUNK_OVERLAP_WORDS,
+) -> list[tuple[str, str]]:
+    """Split extracted sections into overlapping, heading-labelled chunks."""
+    chunks: list[tuple[str, str]] = []
+    for heading, paragraphs in sections:
+        words = " ".join(paragraphs).split()
+        if not words:
+            continue
+        start = 0
+        while start < len(words):
+            end = min(start + max_words, len(words))
+            chunks.append((heading, " ".join(words[start:end])))
+            if end == len(words):
+                break
+            start = end - overlap_words
+    return chunks
+
+
+def load_official_document_chunks(
+    manifest_path: Path = DEFAULT_DOCUMENT_MANIFEST,
+) -> list[KnowledgeChunk]:
+    """Fetch official source pages and turn their sections into Chroma chunks."""
+    with manifest_path.open("r", encoding="utf-8") as manifest_file:
+        manifest = yaml.safe_load(manifest_file) or {}
+    sources = manifest.get("sources") or []
+    if not sources:
+        raise RuntimeError(f"No sources are listed in {manifest_path}.")
+
+    chunks: list[KnowledgeChunk] = []
+    for source in sources:
+        source_id = str(source["source_id"])
+        source_url = str(source["url"])
+        request = Request(
+            source_url,
+            headers={"User-Agent": "JavaMigrationRAG/1.0 (educational research project)"},
+        )
+        try:
+            with urlopen(request, timeout=30) as response:
+                encoding = response.headers.get_content_charset() or "utf-8"
+                html = response.read().decode(encoding, errors="replace")
+        except Exception as exc:
+            raise RuntimeError(f"Could not fetch official document {source_url}: {exc}") from exc
+
+        parser = _DocumentSectionParser()
+        parser.feed(html)
+        parser.close()
+        parser._flush_block()
+        source_chunks = _split_document_sections(parser.sections)
+        if not source_chunks:
+            raise RuntimeError(f"No readable sections were extracted from {source_url}.")
+
+        for index, (locator, text) in enumerate(source_chunks):
+            document = f"Document: {source['title']}\nSection: {locator}\n\n{text}"
+            digest = hashlib.sha256(document.encode("utf-8")).hexdigest()
+            metadata: dict[str, Any] = {
+                "schema_version": "1",
+                "source_id": source_id,
+                "source_type": "official_doc",
+                "source_url": source_url,
+                "source_title": str(source["title"]),
+                "locator": locator,
+                "chunk_index": index,
+                "chunk_kind": "documentation",
+                "tags": [str(tag) for tag in source.get("tags", [])],
+                "claim_status": "verified",
+                "verified_on": str(source.get("verified_on", date.today().isoformat())),
+                "content_sha256": digest,
+                "chunker_version": "heading-450words-overlap-60-v1",
+            }
+            for field in ("jdk_from", "jdk_to"):
+                if source.get(field) is not None:
+                    metadata[field] = int(source[field])
+            chunk_id = f"doc-{source_id}-{index}-{digest[:12]}"
+            chunks.append(KnowledgeChunk(chunk_id, document, metadata))
+
+    return chunks
+
+
 def _get_embedding_client() -> tuple[Any, str]:
     """Create the Google Gen AI client without printing or logging its key."""
     load_dotenv(PROJECT_ROOT / ".env", override=False)
@@ -185,18 +341,27 @@ def _get_collection() -> tuple[Any, Any, str]:
 
 
 def build_knowledge_base(card_dir: Path = DEFAULT_CARD_DIR) -> dict[str, int | str]:
-    """Embed verified cards and persist them in the local Chroma collection."""
-    chunks, skipped = load_verified_cards(card_dir)
+    """Embed verified cards and official document chunks in local Chroma."""
+    card_chunks, skipped = load_verified_cards(card_dir)
+    document_chunks = load_official_document_chunks()
+    chunks = card_chunks + document_chunks
     if not chunks:
-        raise RuntimeError("No verified migration cards were found to index.")
+        raise RuntimeError("No verified cards or official document chunks were found to index.")
 
     collection, google_client, model = _get_collection()
-    vectors = _embed_texts(
-        google_client,
-        model,
-        [chunk.document for chunk in chunks],
-        task_type="RETRIEVAL_DOCUMENT",
-    )
+    vectors: list[list[float]] = []
+    for start in range(0, len(chunks), 16):
+        batch = chunks[start : start + 16]
+        vectors.extend(
+            _embed_texts(
+                google_client,
+                model,
+                [chunk.document for chunk in batch],
+                task_type="RETRIEVAL_DOCUMENT",
+            )
+        )
+    # Remove stale document chunks so changed source pages do not leave duplicates.
+    collection.delete(where={"source_type": "official_doc"})
     collection.upsert(
         ids=[chunk.chunk_id for chunk in chunks],
         embeddings=vectors,
@@ -205,6 +370,8 @@ def build_knowledge_base(card_dir: Path = DEFAULT_CARD_DIR) -> dict[str, int | s
     )
     return {
         "indexed": len(chunks),
+        "indexed_cards": len(card_chunks),
+        "indexed_document_chunks": len(document_chunks),
         "skipped_unverified": skipped,
         "collection": COLLECTION_NAME,
         "embedding_model": model,

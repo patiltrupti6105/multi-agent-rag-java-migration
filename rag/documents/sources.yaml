@@ -1,0 +1,59 @@
+# The builder fetches these official pages, extracts readable sections, and
+# stores heading-labelled chunks in Chroma. Full webpages are not saved in Git.
+sources:
+  - source_id: jep-320
+    title: "JEP 320: Remove the Java EE and CORBA Modules"
+    url: https://openjdk.org/jeps/320
+    tags: [jdk-11, java-ee, jax-ws, jaxb, corba, removed-modules]
+    jdk_from: 11
+    jdk_to: 17
+    verified_on: "2026-12-06"
+  - source_id: jep-403
+    title: "JEP 403: Strongly Encapsulate JDK Internals"
+    url: https://openjdk.org/jeps/403
+    tags: [jdk-17, reflection, modules, strong-encapsulation]
+    jdk_from: 17
+    jdk_to: 17
+    verified_on: "2026-12-06"
+  - source_id: java-17-preparing-migration
+    title: "Oracle JDK 17 Migration Guide: Preparing for Migration"
+    url: https://docs.oracle.com/en/java/javase/17/migrate/preparing-migration.html
+    tags: [jdk-17, migration-process, jdeps, dependencies, testing]
+    jdk_from: 17
+    jdk_to: 17
+    verified_on: "2026-12-06"
+  - source_id: java-17-removed-components
+    title: "Oracle JDK 17 Migration Guide: Removed Tools and Components"
+    url: https://docs.oracle.com/en/java/javase/17/migrate/removed-tools-and-components.html
+    tags: [jdk-11, jdk-17, removed-components, java-ee, corba]
+    jdk_from: 11
+    jdk_to: 17
+    verified_on: "2026-12-06"
+  - source_id: java-17-internals
+    title: "Oracle JDK 17 Migration Guide: Migrating from JDK 8 to Later Releases"
+    url: https://docs.oracle.com/en/java/javase/17/migrate/migrating-jdk-8-later-jdk-releases.html
+    tags: [jdk-17, internal-apis, reflection, illegal-access]
+    jdk_from: 8
+    jdk_to: 17
+    verified_on: "2026-12-06"
+  - source_id: maven-compiler-release
+    title: "Apache Maven Compiler Plugin: Setting the --release Option"
+    url: https://maven.apache.org/plugins/maven-compiler-plugin/examples/set-compiler-release.html
+    tags: [maven, compiler-plugin, release, java-target]
+    jdk_from: 8
+    jdk_to: 17
+    verified_on: "2026-12-06"
+  - source_id: surefire-toolchains
+    title: "Apache Maven Surefire: Using Maven Toolchains"
+    url: https://maven.apache.org/surefire/maven-surefire-plugin/examples/toolchains.html
+    tags: [maven, surefire, toolchains, test-jvm]
+    jdk_from: 8
+    jdk_to: 17
+    verified_on: "2026-12-06"
+  - source_id: surefire-usage
+    title: "Apache Maven Surefire Plugin: Usage and Version Configuration"
+    url: https://maven.apache.org/surefire/maven-surefire-plugin/usage.html
+    tags: [maven, surefire, plugin-version, testing]
+    jdk_from: 8
+    jdk_to: 17
+    verified_on: "2026-12-06"

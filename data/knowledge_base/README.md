@@ -1,17 +1,16 @@
 # Knowledge-base architecture plan
 
-`rag/cards/` is the source of compact migration rules. The first local
-knowledge-base implementation is in `src/rag/knowledge_base.py`, with commands
-in `scripts/build_knowledge_base.py` and `scripts/search_knowledge_base.py`.
-It reads verified cards, creates Gemini embeddings, and stores card text and
-metadata in a persistent Chroma collection. The local database is generated
-state and must not be committed. It will be created after Chroma is installed
-and a Gemini API key is set in the ignored `.env` file.
+`rag/cards/` contains compact migration rules. `rag/documents/sources.yaml`
+lists official source pages. The builder fetches those pages, extracts readable
+paragraphs and headings, splits long sections into overlapping chunks, and
+indexes those chunks alongside verified cards. Gemini creates embeddings for
+both kinds of text; Chroma stores the text, vectors, and metadata.
 
-The first index includes verified cards only. `rc-001` is skipped because it
-still contains `UNVERIFIED` notes. The index stores the card's guidance text,
-topic/version labels, and official source links; it does not download or copy
-whole webpages.
+The downloaded pages are read during each build and are not saved as raw files
+in Git. Chroma's generated local database is stored under
+`data/knowledge_base/chroma/` and must not be committed. `rc-001` is still
+skipped because it contains `UNVERIFIED` notes. A working Gemini API key in the
+ignored `.env` file and internet access are required to fetch and embed sources.
 
 ## Build and search
 
@@ -23,18 +22,22 @@ Copy-Item .env.example .env  # only if .env does not already exist
 ```
 
 Put your Gemini key in `.env` on the `GOOGLE_API_KEY=` line. The key is used
-only to request embeddings and is not printed or written to the Chroma records.
-Then create/update the local index and search it:
+only for embedding requests and is not printed or stored in Chroma. Building
+fetches the official pages in the manifest and sends their extracted text to
+Gemini for embeddings. Then create/update the local index and search it:
 
 ```powershell
 python -m scripts.build_knowledge_base
 python -m scripts.search_knowledge_base "JAXB classes missing on Java 17"
 ```
 
-The first command reuses card IDs, so rerunning it updates existing records
-instead of creating duplicates. `GEMINI_EMBEDDING_MODEL` defaults to
+The builder uses stable card IDs and content-based document IDs. It replaces
+old official-document chunks when rebuilding, so a changed webpage does not
+leave stale copies behind. Document sections are split at roughly 450 words
+with 60 words of overlap. `GEMINI_EMBEDDING_MODEL` defaults to
 `gemini-embedding-001`; use a new database directory if you later change the
-embedding model. Retrieved matches show the card text and its source URLs.
+embedding model. Search results show retrieved text, its section, and source
+URL.
 
 ## Sources and ingest
 
@@ -43,15 +46,12 @@ embedding model. Retrieved matches show the card text and its source URLs.
    cards whose claims and cited sources have been checked. Keep academic
    related-work references in the paper audit; do not mix them into the
    migration-guidance collection unless the team separately justifies them.
-2. Keep a source manifest with a stable `source_id`, canonical URL, title,
-   source type, publication/update date when available, collection date, and
-   content hash. Save cleaned extracts only when redistribution is permitted;
-   otherwise store the URL and the exact section/anchor locator.
-3. Normalize HTML/PDF text without removing headings, code, version numbers,
-   warnings, or links. Split long pages on heading boundaries into roughly
-   400–700-token chunks with 60–100 tokens of overlap. Keep code examples with
-   the section that explains them. Keep each short verified YAML card atomic;
-   split a long card only at field boundaries and retain its `card_id`.
+2. Keep stable source IDs, canonical URLs, titles, topic tags, JDK ranges, and
+   verification dates in `rag/documents/sources.yaml`.
+3. The current HTML reader preserves headings and readable paragraphs/list
+   items, then makes heading-labelled chunks of about 450 words with 60 words
+   of overlap. Keep code examples with the section that explains them. Keep
+   each short verified YAML card atomic.
 4. Exclude draft or `UNVERIFIED` claims from retrieval. A source update or
    content hash change triggers review and re-indexing of affected chunks.
 
