@@ -1,42 +1,65 @@
-# MigrationBench candidate screening
+# Candidate repository screening
 
-`repos_candidates.csv` is a header-only results template. No repository names,
-commits, or screening results have been added. Supply the published
-MigrationBench CSV as input; the source dataset is
-[`AmazonScience/migration-bench-java-selected`](https://huggingface.co/datasets/AmazonScience/migration-bench-java-selected).
-Its `test.csv` rows provide `repo`, `base_commit`, the dataset metrics, and
-`license`, which the screen uses without fabricating candidate metadata.
+`screen.py` consumes a candidate CSV and writes a resumable screening dataset
+without editing the supplied repository. It uses only the Python standard
+library. Input rows should include `repo` (or `repo_url`), and may include
+`local_repo_path`, `branch`, and `base_commit`:
 
-## Prepare an input file
-
-Download `test.csv` from the Hugging Face dataset page into a local folder.
-For example, in PowerShell:
-
-```powershell
-Invoke-WebRequest `
-  -Uri "https://huggingface.co/datasets/AmazonScience/migration-bench-java-selected/resolve/main/test.csv" `
-  -OutFile ".\data\migrationbench_test.csv"
+```csv
+repo,repo_url,local_repo_path,branch,base_commit
+example/project,https://github.com/example/project,,main,0123456789abcdef
 ```
 
-The screening script needs Git, JDK 17 and Maven 3.9 or newer on `PATH`; Maven
-must also report that it is running under Java 17. It clones each supplied repository at
-its pinned `base_commit` into a temporary directory and runs `mvn -B test` with
-a five-minute timeout. Start with a reviewed shortlist of about 15 actual
-dataset rows rather than automatically running all 300 rows.
+From the repository root, run:
 
 ```powershell
-python -m screening.screen --input .\data\migrationbench_test.csv --output .\repos_candidates.csv
+python -m screening.screen --input .\data\raw\migrationbench\test.csv --output-dir .\screening_output --limit 20
 ```
 
-Use `--limit N` to screen only the first N rows of the file you supplied. The
-script records separate compile and test statuses, Maven build duration,
-observed POM count, errors when available, and a mechanical recommendation.
-The output also has blank `external_services_review` and `manual_split` columns
-for the team to complete from evidence. The recommendation does not assign
-practice/final splits or replace review of database and external-service
-requirements; those decisions remain manual.
+`--limit 20` screens only the first 20 unique candidates in the CSV. Omit
+`--limit` to process every candidate. You can raise the limit on a later run;
+previous results for candidates outside that run's prefix are retained, and
+completed URL/commit pairs are skipped automatically.
 
-The initial workspace has no dataset checkout or benchmark results. Java 17
-and Git are present in the current execution environment; Maven is not
-installed, so screening cannot be run here. Run screening after obtaining the
-dataset and installing Maven locally. Reruns overwrite the selected output CSV.
+The script checks a fixed commit in a disposable clone, collects Java source,
+test, license, and build metadata, verifies the JDK 17 runtime used by Maven,
+and can try a separate compiler-configuration-only Java 17 free-fix. The
+free-fix changes explicit Maven compiler values of 8/1.8 to 17, records and
+checks a patch, and uses its own wrapper and working directory. Java source and
+dependency declarations are compared before and after the free-fix. `--skip-freefix`
+omits that experiment and marks the overall screening `PARTIAL`. Gradle
+projects are inventoried but build execution and free-fix are unsupported, so
+they are also marked `PARTIAL` rather than fully evaluated.
+
+Outputs in the chosen directory:
+
+- `screening_results.csv`: one current row per input repository, preserving
+  useful source CSV fields and adding metadata, stage outcomes, and review labels.
+- `screening_audit.csv`: stage events and reason codes, retained across resumes.
+- `screening_summary.md`: distributions, candidate explanations, and environment.
+- `screening_artifacts/<id>/baseline/` and `freefix/`: command logs and patch.
+
+Completed rows are skipped only when the URL and exact resolved commit match.
+Incomplete or partial rows are retried on the next run; `--retry-failed` is an
+explicit reminder of that behavior, while `--force` reruns completed rows too.
+Threshold defaults are provisional: 5 production Java files, 200 production
+LOC, 2 test files, and 5 statically found test annotations. Override them with
+`--min-java-files`, `--min-java-loc`, `--min-test-files`, and
+`--min-test-cases`. Use `--timeout` for the per-build timeout.
+
+Recommendations are `RECOMMENDED`, `CONDITIONALLY_RECOMMENDED`, `PILOT_ONLY`,
+`NOT_RECOMMENDED`, or `MANUAL_REVIEW`. They are screening prompts, not an
+automatic final dataset decision. Review licenses, Java-version evidence,
+test behavior, external services, and reproducibility before copying a
+repository into `experiment.csv`.
+
+The report records `java -version`, `javac -version`, `JAVA_HOME`, and Maven/
+Gradle tool versions. Maven's runtime is checked before builds. Because Maven
+Toolchains, compiler forking, Gradle toolchains, or inherited parent settings
+may select a separate compiler, the script records compiler selection as
+uncertain when it cannot verify it independently.
+
+Limitations: Java version inspection is static and may miss inherited Maven
+properties, property indirection, and complex Gradle configuration. Gradle
+builds remain unsupported. Static test counts approximate annotation markers,
+not dynamically discovered test cases. Failure classification is conservative.

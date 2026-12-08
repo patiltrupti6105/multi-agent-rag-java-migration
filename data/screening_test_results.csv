@@ -1,0 +1,1527 @@
+repo,base_commit,num_java_files,num_loc,num_pom_xml,num_src_test_java_files,num_test_cases,license,prefilter_status,prefilter_reasons,jdk17_compile_status,jdk17_test_status,jdk17_build_seconds,observed_pom_count,screening_recommendation,screening_error,external_services_review,manual_split
+0x100/n-loops,3b5939a7c653aae971535ae15fc5bb16f8e43a4d,7,599,1,2,10,MIT,accepted,,pass,pass,20.038,1,passes_automatic_filters_review_external_services,,,
+0xcadams/fetcher-framework,4a69e073efd2fef208962b90de27f951794f81af,35,2943,1,12,34,Apache-2.0,accepted,,unknown,unknown,11.715,1,manual_review_incomplete_screen,"O] --- resources:3.5.0:resources (default-resources) @ fetcher-framework ---
+[INFO] skip non existing resourceDirectory C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-y__bvq37\candidate\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ fetcher-framework ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 23 source files with javac [debug target 1.8] to target\classes
+[WARNING] bootstrap class path not set in conjunction with -source 8
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ fetcher-framework ---
+[INFO] Copying 2 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ fetcher-framework ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 12 source files with javac [debug target 1.8] to target\test-classes
+[WARNING] bootstrap class path not set in conjunction with -source 8
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ fetcher-framework ---
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  8.058 s
+[INFO] Finished at: 2026-12-08T03:22:58+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project fetcher-framework: The used JUnit Version 4.11 is not supported anymore. Please update to version 4.12+ -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException",,
+0xShamil/java-xid,40ca6e2894292c79f2830c9a23531c182f7fe8e4,2,782,1,1,21,MIT,accepted,,pass,pass,8.595,1,passes_automatic_filters_review_external_services,,,
+1and1/jsoup-hamcrest,58e8b6eff22f5c7c07aa8c9928296de0324b553f,21,1784,1,5,37,Apache-2.0,accepted,,pass,fail,8.779,1,does_not_meet_automatic_filters,"ycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:106)
+[ERROR] 	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:74)
+[ERROR] 	at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:56)
+[ERROR] 	at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:121)
+[ERROR] 	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:267)
+[ERROR] 	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:179)
+[ERROR] 	at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:105)
+[ERROR] 	at org.apache.maven.cli.MavenCli.execute(MavenCli.java:1053)
+[ERROR] 	at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:295)
+[ERROR] 	at org.apache.maven.cli.MavenCli.main(MavenCli.java:220)
+[ERROR] 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+[ERROR] 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+[ERROR] 	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+[ERROR] 	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+[ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:255)
+[ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:201)
+[ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:362)
+[ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:314)
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException",,
+3redronin/mu-server,7cdb3247bb7b2700d9fdaf5a34d8974ea20eaa33,397,55361,1,163,786,MIT,accepted,,pass,pass,100.125,1,passes_automatic_filters_review_external_services,,,
+52North/wps-client-lib,b93feb7de3ec2f3cfd8d79f5fd3d7579ad09274e,74,10762,1,7,24,Apache-2.0,accepted,,pass,pass,24.941,1,passes_automatic_filters_review_external_services,,,
+721806280/lark-notice-plugin,6a73b5477bcdd5a8ae190d2d9db2914d2799e356,31,3562,1,1,16,MIT,accepted,,unknown,unknown,16647.045,1,does_not_meet_automatic_filters,[WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\SAMRUD~1\\AppData\\Local\\Temp\\migrationbench-v66bynr1\\candidate',,
+a-langer/jsr223-commonjs-modules,f7eebe55c3a4d9609f4be954be5a6ca438eb529e,18,1942,1,4,72,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/a-langer/jsr223-commonjs-modules.git/': Could not resolve host: github.com
+",,
+AAA-AA/basic-tools,fc7594c6531d4d758718348dc1cf4dc6c91cfcc2,36,7324,1,13,21,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/AAA-AA/basic-tools.git/': Could not resolve host: github.com
+",,
+Absoleme/Intranet-InternshipManagement,2e41a5ae2f74202ad75a8ef2c09e2ff9c4cf52b5,65,4903,1,12,82,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/Absoleme/Intranet-InternshipManagement.git/': Could not resolve host: github.com
+",,
+Accenture/waterfall-config,849f0a273a60b50de5a99ff58814a5ac90011cd5,20,1769,1,18,84,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/Accenture/waterfall-config.git/': Could not resolve host: github.com
+",,
+acciente/oacc-example-securetodo,6be7137f73ab648f3ab9c0430ccb662c01184ed2,28,2689,1,6,59,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/acciente/oacc-example-securetodo.git/': Could not resolve host: github.com
+",,
+acebaggins/guava-collectors,abad3c8aa00f05c531e53f6614d9d62085f0a55d,10,930,1,9,78,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/acebaggins/guava-collectors.git/': Could not resolve host: github.com
+",,
+acgray/jplow,b0ec8a5a1ea257765486f5d09a9eee4598780ade,13,2690,1,6,22,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/acgray/jplow.git/': Could not resolve host: github.com
+",,
+aclonegeek/rummikub,ae9886aa7f5c5160dfda95f3728c899d720815c1,43,8386,1,17,160,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/aclonegeek/rummikub.git/': Could not resolve host: github.com
+",,
+acquia/http-hmac-java,a7c4c13c969e3bc45525a3c5168900a3434284d6,17,2851,1,5,10,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/acquia/http-hmac-java.git/': Could not resolve host: github.com
+",,
+Addicticks/jTextTime,3f90c8af47b9977beea3bfaec6d1cae4dbdb13cf,26,4102,1,12,32,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/Addicticks/jTextTime.git/': Could not resolve host: github.com
+",,
+AdoptOpenJDK/mjprof,9f441dfe60747eeeb2f9cf503bfe14c41955e9f6,93,6018,1,18,47,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/AdoptOpenJDK/mjprof.git/': Could not resolve host: github.com
+",,
+AdrianCitu/GenericCSRFFilter,9108d4bdf437b7b930280f7db146d26b2f79b214,13,1318,1,2,10,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/AdrianCitu/GenericCSRFFilter.git/': Could not resolve host: github.com
+",,
+adrianeboyd/BrillMooreSpellChecker,59e7af3aba2a784f72e033fc281e52d5a61ffa2a,15,1745,1,6,17,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/adrianeboyd/BrillMooreSpellChecker.git/': Could not resolve host: github.com
+",,
+Aelexe/codingame-compiler-maven-plugin,0a9856f156f4e5689d0b65db99834bc8e2e8e3be,51,1710,1,41,28,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/Aelexe/codingame-compiler-maven-plugin.git/': Could not resolve host: github.com
+",,
+aerogear/aerogear-unifiedpush-java-client,0910d724961a94db11ef49962b2e93ede58549d8,16,2430,1,2,26,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/aerogear/aerogear-unifiedpush-java-client.git/': Could not resolve host: github.com
+",,
+AetherWorks/jersey2-example,36806ce4b013b1c41c6db523591a6a12345b277c,8,539,1,3,16,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/AetherWorks/jersey2-example.git/': Could not resolve host: github.com
+",,
+AfonsoMatElias/converter,6f1459804857f72711f367b8151dfe0b5c716864,25,2336,1,3,19,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/AfonsoMatElias/converter.git/': Could not resolve host: github.com
+",,
+agrison/vavr-matchers,db29dfba60b864d6809674a253f545abc930150f,2,1036,1,1,32,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/agrison/vavr-matchers.git/': Could not resolve host: github.com
+",,
+ahadas/fakekube,99890bccedbfc23ecf3d0ebdea10e92bae4ef6b5,825,158946,1,67,965,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/ahadas/fakekube.git/': Could not resolve host: github.com
+",,
+aidanmorgan/pojo-mvcc,76d6269dda58565375d0110c52dba87df9db3b25,23,2866,1,4,11,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/aidanmorgan/pojo-mvcc.git/': Could not resolve host: github.com
+",,
+airabinovich/java_petri_concurrency_monitor,60b35d553322390c2ab1ca1c5385b6de30387b0e,38,7257,1,0,102,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/airabinovich/java_petri_concurrency_monitor.git/': Could not resolve host: github.com
+",,
+airfranceklm/mashery-sdk,1aa3c6172aece2abebdb9ebefc15fa1c135102be,27,4376,1,4,32,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/airfranceklm/mashery-sdk.git/': Could not resolve host: github.com
+",,
+airlift/airline,1f640f879e08796bfa71de68cc46e9e02be6c139,80,7645,1,38,162,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/airlift/airline.git/': Could not resolve host: github.com
+",,
+airlift/slice,bc9c244ccb195f940861ba81fe6425bb20ddccbe,56,13198,1,29,1791,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/airlift/slice.git/': Could not resolve host: github.com
+",,
+airlift/units,0aade1252a07350bfec48b72de535b23ea9c2551,20,2846,1,9,301,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/airlift/units.git/': Could not resolve host: github.com
+",,
+aivinog1/test-cardpay,e9142d36752277bc99804413189dc4edd72545b0,34,1209,1,10,15,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/aivinog1/test-cardpay.git/': Could not resolve host: github.com
+",,
+ajeydudhe/workflow-lite,1fe8118e45e2c7d65e851f9cc2696896dcfac8ba,34,1925,1,12,72,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/ajeydudhe/workflow-lite.git/': Could not resolve host: github.com
+",,
+akullpp/algodat,a68eaba12549f67b5343c8c100ae2980a7207fd8,41,1690,1,14,44,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/akullpp/algodat.git/': Could not resolve host: github.com
+",,
+alamar/microbe,13e0aa4f7df0b5481179b35901f04b8d2e595802,7,1147,1,1,10,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/alamar/microbe.git/': Could not resolve host: github.com
+",,
+AlanDelip/SpringBoot-Template,6433dbed81b9c3dad790a0a0864dd3de22b02793,20,968,1,4,15,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/AlanDelip/SpringBoot-Template.git/': Could not resolve host: github.com
+",,
+alanhay/html-exporter,1f062fd5c0de0edc78d88d6b6d35a7b6cb2592a6,64,4721,1,13,43,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/alanhay/html-exporter.git/': Could not resolve host: github.com
+",,
+alauda/alauda-pipeline-plugin,a276af3893e77fa2dc1f3fa56f5a90d087b74418,25,3243,1,2,22,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/alauda/alauda-pipeline-plugin.git/': Could not resolve host: github.com
+",,
+alcole/IsnLib,50a096276e0e4ff7129b494447514c54b602d65e,2,352,1,1,10,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/alcole/IsnLib.git/': Could not resolve host: github.com
+",,
+alex-carvalho/clean-code,18305d3beb59f58e6312a27f8e1dfc403c1ffb64,10,504,1,1,10,MIT,accepted,,pass,pass,8.182,1,passes_automatic_filters_review_external_services,,,
+alexanderaugusto/social-network-api,e3a0bb09f418321ed9b244a45f78ef72b3a03ab8,43,2353,1,7,12,MIT,accepted,,pass,pass,32.410,1,passes_automatic_filters_review_external_services,,,
+alexanderlz/jenkins-pagerduty-plugin,cd1777482b2b6a675b30166ba33b0613eb4586dc,16,2354,1,5,22,Apache-2.0,accepted,,unknown,unknown,6.236,1,manual_review_incomplete_screen,"[INFO] Scanning for projects...
+[INFO] Loaded 24795 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[ERROR] [ERROR] Some problems were encountered while processing the POMs:
+[ERROR] 'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.jenkins-ci.plugins.workflow:workflow-cps:jar -> duplicate declaration of version (?) @ line 122, column 21
+ @ 
+[ERROR] The build could not read 1 project -> [Help 1]
+[ERROR]   
+[ERROR]   The project org.jenkins-ci.plugins:pagerduty:0.7.1-SNAPSHOT (C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-gbgu_stb\candidate\pom.xml) has 1 error
+[ERROR]     'dependencies.dependency.(groupId:artifactId:type:classifier)' must be unique: org.jenkins-ci.plugins.workflow:workflow-cps:jar -> duplicate declaration of version (?) @ line 122, column 21
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/ProjectBuildingException",,
+alexheretic/dynamics,b00b6eb3b5276d488c06318073a64c95b18aaa50,39,5753,1,16,226,Apache-2.0,accepted,,pass,fail,15.467,1,does_not_meet_automatic_filters,"rs: 0, Skipped: 0, Time elapsed: 0.02 s - in alexh.OptionalDynamicTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   ConverterTest.epochMillisLongParsing:353 2015-03-07T06:13:05.487Z --not-expected--> 2015-03-07T00:43:05.487Z ==> expected: <true> but was: <false>
+[ERROR]   ConverterTest.stringLong:97 
+expected: 2015-03-07T00:43:05.487 (java.time.LocalDateTime)
+ but was: 2015-03-07T06:13:05.487 (java.time.LocalDateTime)
+[ERROR]   ConverterTest.utilDateSupport:373 2015-03-07T06:13:05.487Z --not-expected--> 2015-03-07T00:43:05.487Z ==> expected: <true> but was: <false>
+[ERROR]   DynamicXmlThreadSafetyTest.lambda$children$4:115 
+expected: 8L
+ but was: 9L
+[ERROR] Errors: 
+[ERROR]   ConverterTest.noColonTimezone:252->lambda$noColonTimezone$22:252 � DateTimeParse
+[INFO] 
+[ERROR] Tests run: 226, Failures: 4, Errors: 1, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  12.531 s
+[INFO] Finished at: 2026-12-08T12:29:41+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:2.22.2:test (default-test) on project dynamics: There are test failures.
+[ERROR] 
+[ERROR] Please refer to C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-0ywpbmp6\candidate\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+alexxiyang/shiro-redis,779443785db5f58c68e575e80f30366c476d6b5a,33,3678,1,4,11,MIT,accepted,,pass,pass,15.594,1,passes_automatic_filters_review_external_services,,,
+alfasoftware/soapstone,480e00c3384796efb1b2e69ba611d0234f6af333,38,7342,1,21,89,Apache-2.0,accepted,,pass,fail,17.797,1,does_not_meet_automatic_filters,"stTypeConverter.testClassesWithGetInstanceStringMethodCanBeConvertedTo(TestTypeConverter.java:161)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Errors: 
+[ERROR]   TestTypeConverter.testClassesWithGetInstanceStringMethodCanBeConvertedTo:161 NullPointer Cannot invoke ""org.alfasoftware.soapstone.testsupport.DummyGetInstanceClass.toString()"" because ""result"" is null
+[ERROR]   TestTypeConverter.testClassesWithParseStringMethodCanBeConvertedTo:175 NullPointer Cannot invoke ""org.alfasoftware.soapstone.testsupport.DummyParseableClass.toString()"" because ""result"" is null
+[ERROR]   TestTypeConverter.testClassesWithValueOfStringMethodCanBeConvertedTo:144 NullPointer Cannot invoke ""org.alfasoftware.soapstone.testsupport.DummyCustomClass.toString()"" because ""result"" is null
+[INFO] 
+[ERROR] Tests run: 89, Failures: 0, Errors: 3, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  14.846 s
+[INFO] Finished at: 2026-12-08T12:30:26+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project soapstone: 
+[ERROR] 
+[ERROR] See C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-01sxszyl\candidate\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+AlfrescoArchive/alfresco-event-gateway,7516bff49aeb0242592595fa185656bd216b729a,26,1489,1,5,12,Apache-2.0,accepted,,pass,fail,21.565,1,does_not_meet_automatic_filters,"galState Failed to load Ap...
+[ERROR]   ActiveMQTest.testAmqpFromProperties � IllegalState Failed to load ApplicationC...
+[ERROR]   ActiveMQTest.testAmqpToProperties � IllegalState Failed to load ApplicationCon...
+[ERROR]   ActiveMQTest.testRoute_ActivitiPublicEvents � IllegalState Failed to load Appl...
+[ERROR]   ActiveMQTest.testRoute_AuthorityPublicEvents � IllegalState Failed to load App...
+[ERROR]   ActiveMQTest.testRoute_NodeAddedPublicEvent � IllegalState Failed to load Appl...
+[ERROR]   ActiveMQTest.testRoute_PermissionPublicEvents � IllegalState Failed to load Ap...
+[ERROR]   ActiveMQTest.testRoute_TransactionPublicEvents � IllegalState Failed to load A...
+[ERROR]   EventTopicControllerTest.getEventGlobalTopicFails � IllegalState Failed to loa...
+[INFO] 
+[ERROR] Tests run: 12, Failures: 0, Errors: 12, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  18.772 s
+[INFO] Finished at: 2026-12-08T12:30:53+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M1:test (default-test) on project alfresco-event-gateway: There are test failures.
+[ERROR] 
+[ERROR] Please refer to C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-u5fd7ny6\candidate\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+alicederyn/j8stages,0a2134cf124cb8b74682a46dbc9b73d784a1dcf5,7,2020,1,3,33,MIT,accepted,,unknown,unknown,6.111,1,manual_review_incomplete_screen,"checksum policy 'ignore' contributed by repository apache-snapshots (http://people.apache.org/repo/m2-snapshot-repository) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 4 source files to C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-mjfv1y6h\candidate\target\classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ j8stages ---
+[INFO] skip non existing resourceDirectory C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-mjfv1y6h\candidate\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.2:testCompile (default-testCompile) @ j8stages ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 3 source files to C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-mjfv1y6h\candidate\target\test-classes
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ j8stages ---
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.299 s
+[INFO] Finished at: 2026-12-08T12:31:04+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project j8stages: The used JUnit Version 4.11 is not supported anymore. Please update to version 4.12+ -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException",,
+Alipsa/spreadsheets,be61f78dc38cfb60f78367cdd72690992e7fe485,19,2188,1,8,20,MIT,accepted,,pass,pass,29.848,1,passes_automatic_filters_review_external_services,,,
+allenai/AMPT,6c35322a511126540018e5b3bba1f5dd27563383,50,8317,1,6,68,Apache-2.0,accepted,,unknown,unknown,6.184,1,manual_review_incomplete_screen,"t from/to mavengems (mavengem:https://rubygems.org): Cannot access mavengem:https://rubygems.org with type default using the available connector factories: BasicRepositoryConnectorFactory
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.400 s
+[INFO] Finished at: 2026-12-08T12:31:54+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal on project AMPT: Could not resolve dependencies for project allenai.fiji:AMPT:jar:1.0.7
+[ERROR] dependency: org.apache-extras.beanshell:bsh:jar:2.1.0 (provided)
+[ERROR] 	org.apache-extras.beanshell:bsh:jar:2.1.0 was not found in https://maven.imagej.net/content/groups/public during a previous attempt. This failure was cached in the local repository and resolution is not reattempted until the update interval of imagej.public has elapsed or updates are forced
+[ERROR] 	org.apache-extras.beanshell:bsh:jar:2.1.0 was not found in https://maven.scijava.org/content/groups/public during a previous attempt. This failure was cached in the local repository and resolution is not reattempted until the update interval of scijava.public has elapsed or updates are forced
+[ERROR] 	org.apache-extras.beanshell:bsh:jar:2.1.0 was not found in https://repo.maven.apache.org/maven2 during a previous attempt. This failure was cached in the local repository and resolution is not reattempted until the update interval of central has elapsed or updates are forced
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException",,
+alt236/apkdetails,13583aeae187e10249d5247cda9aaef20fd74e86,106,6751,1,7,33,Apache-2.0,accepted,,pass,fail,8.241,1,does_not_meet_automatic_filters,"nd Could ...
+[ERROR]   DexClassInfoTest.isInnerClassShouldNotMatchOuterClass:23 � NoClassDefFound Cou...
+[ERROR]   DexClassInfoTest.isInnerClassShouldNotMatchOuterClassEndingWithNumber:30 � NoClassDefFound
+[ERROR]   DexClassInfoTest.isLambdaNotShouldMatchInnerClassCalledLambda:65 � NoClassDefFound
+[ERROR]   DexClassInfoTest.isLambdaNotShouldMatchInnerClassCalledLambdaWithAnonymousClass:72 � NoClassDefFound
+[ERROR]   DexClassInfoTest.isLambdaNotShouldMatchNonLambdaInnerClass:58 � NoClassDefFound
+[ERROR]   DexClassInfoTest.isLambdaShouldMatchLambdaInnerClass:79 � NoClassDefFound Coul...
+[ERROR]   DexClassInfoTest.isLambdaShouldNotMatchOuterClass:44 � NoClassDefFound Could n...
+[ERROR]   DexClassInfoTest.isLambdaShouldNotMatchOuterClassEndingWithNumber:51 � NoClassDefFound
+[INFO] 
+[ERROR] Tests run: 33, Failures: 0, Errors: 13, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.554 s
+[INFO] Finished at: 2026-12-08T12:32:07+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:2.22.1:test (default-test) on project apkdetails: There are test failures.
+[ERROR] 
+[ERROR] Please refer to C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-s71jq0ry\candidate\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+AmadeusITGroup/sonar-coverage-evolution,d6ff1ab942097e97ba413036812dfd00e16bb4c5,14,1105,1,5,18,MIT,accepted,,pass,fail,12.288,1,does_not_meet_automatic_filters,"name            : Windows 11
+OS version         : 10.0
+
+
+Underlying exception : java.lang.UnsupportedOperationException: Cannot define class using reflection
+[ERROR]   CoverageSensorTest.<init>:42 Mockito 
+Mockito cannot mock this class: interface org.sonar.api.component.ResourcePerspectives.
+
+Mockito can only mock non-private & non-final classes.
+If you're not sure why you're getting this error, please report to the mailing list.
+
+
+Java               : 17
+JVM vendor name    : Eclipse Adoptium
+JVM vendor version : 17.0.14+7
+JVM name           : OpenJDK 64-Bit Server VM
+JVM version        : 17.0.14+7
+JVM info           : mixed mode, sharing
+OS name            : Windows 11
+OS version         : 10.0
+
+
+Underlying exception : java.lang.UnsupportedOperationException: Cannot define class using reflection
+[INFO] 
+[ERROR] Tests run: 18, Failures: 0, Errors: 6, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  9.538 s
+[INFO] Finished at: 2026-12-08T12:32:24+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project sonar-coverage-evolution-plugin: 
+[ERROR] 
+[ERROR] See C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-ef2uar2o\candidate\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+amazon-archives/athena-adobe-datafeed-splitter,54cd8a6117c67bfa806fd07717438f5cc996edc0,8,753,1,2,18,Apache-2.0,accepted,,pass,fail,7.551,1,does_not_meet_automatic_filters,"rs: 
+[ERROR]   DataFeedReaderTest.setUp:44 UnfinishedStubbing 
+Unfinished stubbing detected here:
+-> at com.amazonaws.athena.datafeedsplitter.DataFeedReaderTest.setUp(DataFeedReaderTest.java:44)
+
+E.g. thenReturn() may be missing.
+Examples of correct stubbing:
+    when(mock.isOk()).thenReturn(true);
+    when(mock.isOk()).thenThrow(exception);
+    doThrow(exception).when(mock).someVoidMethod();
+Hints:
+ 1. missing thenReturn()
+ 2. you are trying to stub a final method, which is not supported
+ 3: you are stubbing the behaviour of another mock inside before 'thenReturn' instruction if completed
+
+[ERROR]   DataFeedReaderTest.setUp:45->readResource:36 � InvalidPath Illegal char <:> at index 2: /C:/Users/SAMRUD%7E1/AppData/Local/Temp/migrationbench-7nv4gap2/candidate/target/test-classes/small_archive.tar.gz
+[INFO] 
+[ERROR] Tests run: 18, Failures: 0, Errors: 2, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.878 s
+[INFO] Finished at: 2026-12-08T12:32:37+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project athena-adobe-datafeed-splitter: 
+[ERROR] 
+[ERROR] See C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-7nv4gap2\candidate\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+amazon-archives/aws-ssm-java-caching-client,b1095579cdd23075d51d27aaf4045700ef87a60a,2,580,1,1,13,Apache-2.0,accepted,,unknown,unknown,5.673,1,manual_review_incomplete_screen,"NFO] --- jacoco:0.8.0:prepare-agent (prepare-agent) @ aws-ssm-java-caching-client ---
+[INFO] argLine set to -javaagent:C:\\Users\\Samruddhi\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.0\\org.jacoco.agent-0.8.0-runtime.jar=destfile=C:\\Users\\SAMRUD~1\\AppData\\Local\\Temp\\migrationbench-tk3268c1\\candidate\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ aws-ssm-java-caching-client ---
+[INFO] skip non existing resourceDirectory C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-tk3268c1\candidate\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ aws-ssm-java-caching-client ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 1 source file with javac [debug target 1.8] to target\classes
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.846 s
+[INFO] Finished at: 2026-12-08T12:32:48+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.16.0:compile (default-compile) on project aws-ssm-java-caching-client: Fatal error compiling: java.lang.IllegalAccessError: class lombok.javac.apt.Processor (in unnamed module @0x155c7eae) cannot access class com.sun.tools.javac.processing.JavacProcessingEnvironment (in module jdk.compiler) because module jdk.compiler does not export com.sun.tools.javac.processing to unnamed module @0x155c7eae -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException",,
+amazon-archives/emr-workload-profiler,75f8aadf722e3ed397ece0b86f36122797698442,27,1134,1,11,19,Apache-2.0,accepted,,unknown,unknown,8.527,1,manual_review_incomplete_screen,"esources:3.0.2:resources (default-resources) @ emr-workload-profiler ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 2 resources
+[INFO] 
+[INFO] --- compiler:3.1:compile (default-compile) @ emr-workload-profiler ---
+[WARNING] Ignoring checksum policy 'ignore' contributed by repository apache-snapshots (http://people.apache.org/repo/m2-snapshot-repository) declared by a remote artifact descriptor: it would downgrade the checksum policy 'warn' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 16 source files to C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-ork1e6xq\candidate\target\classes
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.679 s
+[INFO] Finished at: 2026-12-08T12:33:01+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.1:compile (default-compile) on project emr-workload-profiler: Fatal error compiling: java.lang.ExceptionInInitializerError: Unable to make field private com.sun.tools.javac.processing.JavacProcessingEnvironment$DiscoveredProcessors com.sun.tools.javac.processing.JavacProcessingEnvironment.discoveredProcs accessible: module jdk.compiler does not ""opens com.sun.tools.javac.processing"" to unnamed module @3b8507df -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException",,
+amazon-archives/pocket-etl,9935a764ae0a2aa3c5dcbf08c8a264e7b3695181,130,15043,1,60,358,Apache-2.0,accepted,,pass,fail,272.179,1,does_not_meet_automatic_filters,"ycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:106)
+[ERROR] 	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:74)
+[ERROR] 	at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:56)
+[ERROR] 	at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:121)
+[ERROR] 	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:267)
+[ERROR] 	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:179)
+[ERROR] 	at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:105)
+[ERROR] 	at org.apache.maven.cli.MavenCli.execute(MavenCli.java:1053)
+[ERROR] 	at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:295)
+[ERROR] 	at org.apache.maven.cli.MavenCli.main(MavenCli.java:220)
+[ERROR] 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+[ERROR] 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+[ERROR] 	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+[ERROR] 	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+[ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:255)
+[ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:201)
+[ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:362)
+[ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:314)
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException",,
+americanexpress/SPAN,347f95ace2dcb995e50d0f13b8e3f8bfc78f0302,83,12352,1,49,118,Apache-2.0,accepted,,unknown,unknown,845.321,1,does_not_meet_automatic_filters,"Maven test exceeded 300 seconds
+[INFO] Scanning for projects...
+[WARNING] 
+[WARNING] Some problems were encountered while building the effective model for com.americanexpress.span:span:jar:1.4.0
+[WARNING] 'build.plugins.plugin.version' for org.apache.maven.plugins:maven-source-plugin is missing. @ line 102, column 21
+[WARNING] 
+[WARNING] It is highly recommended to fix these problems because they threaten the stability of your build.
+[WARNING] 
+[WARNING] For this reason, future Maven versions might no longer support building such malformed projects.
+[WARNING] 
+[INFO] 
+[INFO] -------------------< com.americanexpress.span:span >--------------------
+[INFO] Building span 1.4.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 24795 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[WARNING] Ignoring incompatible plugin version 4.0.0-beta-1: 
+The plugin org.apache.maven.plugins:maven-source-plugin:4.0.0-beta-1 has unmet prerequisites: 
+	Required Maven version 4.0.0-beta-3 is not met by current version 3.10.2
+[INFO] Latest version of plugin org.apache.maven.plugins:maven-source-plugin failed compatibility check
+[INFO] Looking for compatible RELEASE version of plugin org.apache.maven.plugins:maven-source-plugin
+[INFO] Selected plugin org.apache.maven.plugins:maven-source-plugin:3.4.0
+[WARNING] 1 problem was encountered while building the effective model for org.javassist:javassist:jar:3.21.0-GA during dependency collection step for project (use -X to see details)
+[WARNING] GET request to https://repo.maven.apache.org/maven2/org/powermock/powermock-api-mockito/1.7.0RC2/powermock-api-mockito-1.7.0RC2.jar failed (attempt 1 of 4) due to java.net.SocketException: Connection reset. Retrying immediately...
+",,
+americanexpress/unify-jdocs,2f6aa2cb1e0fa4870088790cb57f7aec70e124ce,34,8924,1,10,56,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/americanexpress/unify-jdocs.git/': Could not resolve host: github.com
+",,
+amidst/code-examples,275ed9ae701904e085ebd325754c400eb5cb2855,128,7898,1,56,56,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/amidst/code-examples.git/': Could not resolve host: github.com
+",,
+amirmehdizadeh/JalaliCalendar,2140299a874189a8ebbf8ba8a7ae3ef4ee65ae3f,2,1168,1,1,11,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/amirmehdizadeh/JalaliCalendar.git/': Could not resolve host: github.com
+",,
+AmoVanB/eces-dnm,aee38e2b5d5b5ebf923c2517ad387852aa6a8838,56,5171,1,6,21,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/AmoVanB/eces-dnm.git/': Could not resolve host: github.com
+",,
+amuslija/fbd-complexity-tool,efb8c3b43034da1e3e791647ceb038da3dcd0e8d,27,1789,1,6,11,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/amuslija/fbd-complexity-tool.git/': Could not resolve host: github.com
+",,
+amzn/amazon-pay-api-sdk-java,2bffa2e0a5b6aec66011faf1acbf7347175467a9,30,4476,1,0,46,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/amzn/amazon-pay-api-sdk-java.git/': Could not resolve host: github.com
+",,
+anair-it/disruptor-spring-manager,ab44fabfcd3034e8540c601d5629bdc13bae9ef2,21,1782,1,8,39,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/anair-it/disruptor-spring-manager.git/': Could not resolve host: github.com
+",,
+anba/es6draft,5487e074da2f9489fa2d8c653f037c0969bb2a68,751,205231,1,88,1269,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/anba/es6draft.git/': Could not resolve host: github.com
+",,
+ancore/geojson-serializer,1fd71c98584e5c786c1614f21aa02d91637beadb,44,3236,1,21,15,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/ancore/geojson-serializer.git/': Could not resolve host: github.com
+",,
+ancore/refine-java,bdc31106f16f94d6e0dd6a404cd66da7e80f93fc,39,3165,1,9,26,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/ancore/refine-java.git/': Could not resolve host: github.com
+",,
+andreacomo/tomcat-jwt-security,1e653cb4b6499591a3bd5c94c2ffa25597e82335,30,2925,1,9,59,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/andreacomo/tomcat-jwt-security.git/': Could not resolve host: github.com
+",,
+android/cose-lib,d8c421218be9a7ebbf0318dfa9a7fd1a32d8132b,44,5720,1,0,110,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/android/cose-lib.git/': Could not resolve host: github.com
+",,
+Angel-ML/math2,20f663b123640e8e1cee20c9cfdcc610e581cf24,209,114415,1,6,192,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/Angel-ML/math2.git/': Could not resolve host: github.com
+",,
+angeliferreira/environment,cb604fc3279afcf8f4d484d35f5e12c9398a1a39,52,1902,1,36,36,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/angeliferreira/environment.git/': Could not resolve host: github.com
+",,
+ankitsorathiya/Er-Algorithm-and-Dr-Data-Structure,e49834a08654a298c37061d67df5ce055c88a027,128,7111,1,49,112,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/ankitsorathiya/Er-Algorithm-and-Dr-Data-Structure.git/': Could not resolve host: github.com
+",,
+answer-it/mock-slf4j,15ca9e4fd6aad0b8065a744dc9aa4e49910354c1,31,2440,1,14,36,Apache-2.0,accepted,,pass,fail,27.708,1,does_not_meet_automatic_filters,"4jTest.test_mockStatic -- Time elapsed: 0.002 s <<< ERROR!
+java.lang.RuntimeException: java.lang.NoSuchFieldException: modifiers
+	at org.answerit.mock.slf4j.MockSlf4j.mock(MockSlf4j.java:115)
+	at org.answerit.mock.slf4j.MockSlf4j.mockStatic(MockSlf4j.java:49)
+	at org.answerit.mock.slf4j.MockSlf4jTest.test_mockStatic(MockSlf4jTest.java:17)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+Caused by: java.lang.NoSuchFieldException: modifiers
+	at java.base/java.lang.Class.getDeclaredField(Class.java:2610)
+	at org.answerit.mock.slf4j.MockSlf4j.mock(MockSlf4j.java:102)
+	... 3 more
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Errors: 
+[ERROR]   MockSlf4jTest.test_mock:31 � Runtime java.lang.NoSuchFieldException: modifiers
+[ERROR]   MockSlf4jTest.test_mockStatic:17 � Runtime java.lang.NoSuchFieldException: modifiers
+[INFO] 
+[ERROR] Tests run: 36, Failures: 0, Errors: 2, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  19.993 s
+[INFO] Finished at: 2026-12-08T12:56:58+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project mock-slf4j: 
+[ERROR] 
+[ERROR] See C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-idmoyouo\candidate\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+anthonyraymond/joal,7282496f286d1ff403da0113d5d79c0806b13811,215,14591,1,85,400,Apache-2.0,accepted,,pass,pass,64.976,1,passes_automatic_filters_review_external_services,,,
+antkorwin/better-strings,96f4a6fda0fd6b22d6b5c8e15508cc45d57c0c0f,10,985,1,2,28,Apache-2.0,accepted,,pass,fail,41.020,1,does_not_meet_automatic_filters,":222 � Runtime java.lang.Illegal...
+[ERROR]   BetterStringsProcessorTest$IgnoreInAnnotations.inAnnotationStringValue:366 � Runtime
+[ERROR]   BetterStringsProcessorTest$Interfaces.useInDefaultMethod:303 � Runtime java.la...
+[ERROR]   BetterStringsProcessorTest$Interfaces.useInFields:328 � Runtime java.lang.Ille...
+[ERROR]   BetterStringsProcessorTest$StringInterpolationEscaping.workaround:196 � Runtime
+[ERROR]   BetterStringsProcessorTest.createNewClassInExpression:79 � Runtime java.lang.I...
+[ERROR]   BetterStringsProcessorTest.evaluateExpression:57->loadedTestClass:20 � Runtime
+[ERROR]   BetterStringsProcessorTest.interpolationInFields:95->instantiatedTestClass:28 � Runtime
+[ERROR]   BetterStringsProcessorTest.simple:42->loadedTestClass:20 � Runtime java.lang.I...
+[INFO] 
+[ERROR] Tests run: 28, Failures: 0, Errors: 19, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  26.937 s
+[INFO] Finished at: 2026-12-08T12:58:51+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:2.22.2:test (default-test) on project better-strings: There are test failures.
+[ERROR] 
+[ERROR] Please refer to C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-8suhmuwx\candidate\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+antkorwin/xsync,6e46fbfd1fa0bf36ffd214f51057009f1051476a,11,3319,1,5,35,Apache-2.0,accepted,,pass,pass,72.554,1,passes_automatic_filters_review_external_services,,,
+anton-johansson/elasticsearch-shell,9c7cc49e72c08a8cb16e216bdd5a1ef0310f7f61,101,7886,1,49,197,Apache-2.0,accepted,,pass,fail,36.527,1,does_not_meet_automatic_filters,"ze class org.powermock.api.mockito.repackaged.ClassImposterizer$3
+[ERROR]   ConsoleTest.setUp:51 � NoClassDefFound Could not initialize class org.powermock.api.mockito.repackaged.ClassImposterizer$3
+[ERROR]   ConsoleTest.setUp:51 � NoClassDefFound Could not initialize class org.powermock.api.mockito.repackaged.ClassImposterizer$3
+[ERROR]   PropertiesUtilsTest.output:72 � Runtime java.io.FileNotFoundException: C:\Users\SAMRUD%7E1\AppData\Local\Temp\migrationbench-8dho44ql\candidate\target\test-classes\test-file.txt (The system cannot find the path specified)
+[ERROR]   PropertiesUtilsTest.read:58 � Runtime java.io.FileNotFoundException: C:\Users\SAMRUD%7E1\AppData\Local\Temp\migrationbench-8dho44ql\candidate\target\test-classes\test-file.txt (The system cannot find the path specified)
+[INFO] 
+[ERROR] Tests run: 196, Failures: 55, Errors: 25, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  32.893 s
+[INFO] Finished at: 2026-12-08T13:01:03+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project elasticsearch-shell: There are test failures.
+[ERROR] 
+[ERROR] See C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-8dho44ql\candidate\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+apache/commons-ognl,bf1cf2a93b03ff037ea1a02c29534060301b2ef2,305,34229,1,133,745,Apache-2.0,accepted,,pass,pass,56.193,1,passes_automatic_filters_review_external_services,,,
+apache/datasketches-hive,50ef98e6afb8031d4a64bab35fe90014bfa7758f,183,19711,1,67,445,Apache-2.0,accepted,,unknown,unknown,53.860,1,manual_review_incomplete_screen,"rvlet:pom:4.0 from/to maven-default-http-blocker (http://0.0.0.0/): Blocked mirror for repositories: [repository.jboss.org (http://repository.jboss.org/nexus/content/groups/public/, default, releases)])
+[ERROR] Failed to read artifact descriptor for com.fasterxml.jackson.module:jackson-module-jaxb-annotations:jar:2.7.8
+[ERROR] 	Caused by: The following artifacts could not be resolved: com.fasterxml.jackson.module:jackson-module-jaxb-annotations:pom:2.7.8 (absent): Could not transfer artifact com.fasterxml.jackson.module:jackson-module-jaxb-annotations:pom:2.7.8 from/to central (https://repo.maven.apache.org/maven2): repo.maven.apache.org (additional failures: com.fasterxml.jackson.module:jackson-module-jaxb-annotations:pom:2.7.8 from apache.snapshots.https: prefixes: Path com/fasterxml/jackson/module/jackson-module-jaxb-annotations/2.7.8/jackson-module-jaxb-annotations-2.7.8.pom NOT allowed from apache.snapshots.https; com.fasterxml.jackson.module:jackson-module-jaxb-annotations:pom:2.7.8 from dynamodb-local-oregon: Could not find artifact com.fasterxml.jackson.module:jackson-module-jaxb-annotations:pom:2.7.8 in dynamodb-local-oregon (https://s3-us-west-2.amazonaws.com/dynamodb-local/release); com.fasterxml.jackson.module:jackson-module-jaxb-annotations:pom:2.7.8 from maven-default-http-blocker: Could not transfer artifact com.fasterxml.jackson.module:jackson-module-jaxb-annotations:pom:2.7.8 from/to maven-default-http-blocker (http://0.0.0.0/): Blocked mirror for repositories: [repository.jboss.org (http://repository.jboss.org/nexus/content/groups/public/, default, releases)])
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException",,
+apache/datasketches-pig,42842ddc5e19bde2ccb1eae6559f91aa22698809,180,25536,1,68,538,Apache-2.0,accepted,,pass,pass,59.482,1,passes_automatic_filters_review_external_services,,,
+apache/datasketches-vector,bf9e81f668065dd22ea0c4a7c4c8a37fddb6b2aa,19,3256,1,5,32,Apache-2.0,accepted,,pass,pass,36.226,1,passes_automatic_filters_review_external_services,,,
+apache/sling-org-apache-sling-models-impl,cf088713c402177b9d96a5229567804510ef9918,186,17240,1,146,212,Apache-2.0,accepted,,pass,pass,86.226,1,passes_automatic_filters_review_external_services,,,
+apache/sling-org-apache-sling-resourceresolver,166800f90a67597fd7e2cb66ce2812bfc6da4059,103,29228,1,42,380,Apache-2.0,accepted,,unknown,unknown,29.407,1,manual_review_incomplete_screen,"ling\resourceresolver\impl\console\ResourceResolverWebConsolePlugin.java uses unchecked or unsafe operations.
+[INFO] /C:/Users/SAMRUD~1/AppData/Local/Temp/migrationbench-jvwp4sqv/candidate/src/main/java/org/apache/sling/resourceresolver/impl/console/ResourceResolverWebConsolePlugin.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- sling:2.4.2:generate-adapter-metadata (generate-adapter-metadata) @ org.apache.sling.resourceresolver ---
+[WARNING] 1 problem was encountered while building the effective model for org.javassist:javassist:jar:3.18.2-GA during dependency collection step for plugin (use -X to see details)
+[INFO] Loaded 881 auto-discovered prefixes for remote repository apache.nexus.staging (prefixes-apache.nexus.staging.txt)
+[WARNING]  Parameter 'outputDirectory' is read-only, must not be used in configuration
+[INFO] found adaptable annotation on org.apache.sling.resourceresolver.impl.ResourceResolverImpl
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  25.386 s
+[INFO] Finished at: 2026-12-08T13:07:17+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.sling:sling-maven-plugin:2.4.2:generate-adapter-metadata (generate-adapter-metadata) on project org.apache.sling.resourceresolver: Execution generate-adapter-metadata of goal org.apache.sling:sling-maven-plugin:2.4.2:generate-adapter-metadata failed: Index 4466 out of bounds for length 1027 -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/PluginExecutionException",,
+apache/sling-org-apache-sling-servlets-resolver,75e62e657fc0b2dbbc90287cba23a24116152fce,62,12245,1,29,166,Apache-2.0,accepted,,pass,pass,89.473,1,passes_automatic_filters_review_external_services,,,
+apache/sling-org-apache-sling-testing-clients,da878173581fd2a8f667b365de0fd05318b12443,103,11841,1,27,241,Apache-2.0,accepted,,pass,pass,70.985,1,passes_automatic_filters_review_external_services,,,
+apereo/cas-server-security-filter,a84c946caea1a6c0d6f5e099872a810a733fc0f3,6,2084,1,1,38,Apache-2.0,accepted,,pass,pass,22.440,1,passes_automatic_filters_review_external_services,,,
+Appdynamics/activemq-monitoring-extension,7b906f8586c58e08508651cdb5daf4e42e6b9c1a,18,1739,1,5,13,Apache-2.0,accepted,,pass,fail,57.375,1,does_not_meet_automatic_filters,"nd Could not initialize class org.mockito.internal.creation.jmock.ClassImposterizer$3
+[ERROR]   JMXMetricsProcessorTest.<init>:47 � NoClassDefFound Could not initialize class org.mockito.internal.creation.jmock.ClassImposterizer$3
+[ERROR]   JMXMetricsProcessorTest.<init>:47 � NoClassDefFound Could not initialize class org.mockito.internal.creation.jmock.ClassImposterizer$3
+[ERROR]   JMXMetricsProcessorTest.<init>:47 � NoClassDefFound Could not initialize class org.mockito.internal.creation.jmock.ClassImposterizer$3
+[ERROR]   JMXMetricsProcessorTest.<init>:47 � NoClassDefFound Could not initialize class org.mockito.internal.creation.jmock.ClassImposterizer$3
+[ERROR]   JMXMetricsProcessorTest.<init>:47 � NoClassDefFound Could not initialize class org.mockito.internal.creation.jmock.ClassImposterizer$3
+[INFO] 
+[ERROR] Tests run: 13, Failures: 0, Errors: 8, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  53.801 s
+[INFO] Finished at: 2026-12-08T13:11:47+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project activemq-monitoring-extension: 
+[ERROR] 
+[ERROR] See C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-yd1qgxh1\candidate\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+Appdynamics/ca-siteminder-monitoring-extension,500825c296f59c4c686aa69a9a59894b78e7bd8a,224,40605,1,7,19,Apache-2.0,accepted,,unknown,unknown,23.533,1,manual_review_incomplete_screen,"//maven.java.net/content/repositories/releases/): PKIX path validation failed: java.security.cert.CertPathValidatorException: validity check failed
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ siteminder-monitoring-extension ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:2.3.2:compile (default-compile) @ siteminder-monitoring-extension ---
+[INFO] Compiling 217 source files to C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-lx_1qajo\candidate\target\classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ siteminder-monitoring-extension ---
+[INFO] Copying 6 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:2.3.2:testCompile (default-testCompile) @ siteminder-monitoring-extension ---
+[INFO] Compiling 7 source files to C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-lx_1qajo\candidate\target\test-classes
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ siteminder-monitoring-extension ---
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  19.992 s
+[INFO] Finished at: 2026-12-08T13:12:17+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project siteminder-monitoring-extension: The used JUnit Version 4.11 is not supported anymore. Please update to version 4.12+ -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException",,
+Appdynamics/couchbase-monitoring-extension,572d09d2585cc99489f9034bcb735a7527e68671,21,1907,1,8,10,Apache-2.0,accepted,,pass,fail,25.273,1,does_not_meet_automatic_filters,"DefFound Could not initialize class org.powermock.api.mockito.repackaged.ClassImposterizer$3
+[ERROR]   QueryServiceMetricsTest.<init>:39 � NoClassDefFound Could not initialize class org.powermock.api.mockito.repackaged.ClassImposterizer$3
+[ERROR]   BucketMetricsTest.initializationError � Objenesis java.lang.reflect.InvocationTargetException
+[ERROR]   OtherBucketMetricsTest.initializationError � Objenesis java.lang.reflect.InvocationTargetException
+[ERROR]   IndividualXDCRBucketsTest.<init>:46 � NoClassDefFound Could not initialize class org.powermock.api.mockito.repackaged.ClassImposterizer$3
+[ERROR]   IndividualXDCRMetricTest.initializationError � Objenesis java.lang.reflect.InvocationTargetException
+[ERROR]   ConstantsTest.initializationError � Objenesis java.lang.reflect.InvocationTargetException
+[INFO] 
+[ERROR] Tests run: 9, Failures: 0, Errors: 9, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  21.663 s
+[INFO] Finished at: 2026-12-08T13:12:50+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project couchbase-monitoring-extension: 
+[ERROR] 
+[ERROR] See C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-i_av6sp1\candidate\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+Appdynamics/elasticsearch-monitoring-extension,52133a2f713a3775910ee52193b1b85b39911739,11,993,1,3,11,Apache-2.0,accepted,,pass,fail,22.844,1,does_not_meet_automatic_filters,"pportingClassLoader.java:89)
+	at org.powermock.core.classloader.DeferSupportingClassLoader.loadClass(DeferSupportingClassLoader.java:79)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:525)
+	at java.base/java.lang.ClassLoader.defineClass1(Native Method)
+	at java.base/java.lang.System$2.defineClass(System.java:2320)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:318)
+	... 25 more
+
+[INFO] Running com.appdynamics.extensions.elasticsearch.util.LineUtilsTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.070 s -- in com.appdynamics.extensions.elasticsearch.util.LineUtilsTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Errors: 
+[ERROR]   CatMetricsClientTest.initializationError � Objenesis java.lang.reflect.InvocationTargetException
+[INFO] 
+[ERROR] Tests run: 7, Failures: 0, Errors: 1, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  19.229 s
+[INFO] Finished at: 2026-12-08T13:13:18+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project elasticsearch-monitoring-extension: 
+[ERROR] 
+[ERROR] See C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-ia499dh2\candidate\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+Appdynamics/nginx-monitoring-extension,9f777bb5111f330678fcde102fa8714cb596bbf8,23,1993,1,9,15,Apache-2.0,accepted,,unknown,unknown,21.622,1,manual_review_incomplete_screen,"sumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[WARNING] Ignoring checksum policy 'warn' contributed by repository codehaus.snapshots (http://snapshots.repository.codehaus.org) declared by a remote artifact descriptor: it would downgrade the checksum policy 'fail' of the mirror serving it; set aether.remoteRepositoryManager.rawRepositoryChecksumPolicyDowngrade=true to restore the legacy weakest-wins merge
+[INFO] Test Source directory: C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-rtzx3prx\candidate\src\integration-test\java added.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ nginx-monitoring-extension ---
+[INFO] Copying 5 resources from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:2.3.2:testCompile (default-testCompile) @ nginx-monitoring-extension ---
+[INFO] Compiling 9 source files to C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-rtzx3prx\candidate\target\test-classes
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ nginx-monitoring-extension ---
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  18.106 s
+[INFO] Finished at: 2026-12-08T13:13:47+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project nginx-monitoring-extension: The used JUnit Version 4.11 is not supported anymore. Please update to version 4.12+ -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException",,
+appreciated/grid-layout,398bef169471c6a0ae542175b2c2ba8475e51f0a,56,2272,1,23,35,Apache-2.0,accepted,,pass,pass,78.063,1,passes_automatic_filters_review_external_services,,,
+Ardesco/Query,1ebf4baae5aba5a8530dc14a61c1e48b71956eec,7,744,1,4,34,Apache-2.0,accepted,,pass,fail,35.596,1,does_not_meet_automatic_filters,"ycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:106)
+[ERROR] 	at org.apache.maven.lifecycle.internal.LifecycleModuleBuilder.buildProject(LifecycleModuleBuilder.java:74)
+[ERROR] 	at org.apache.maven.lifecycle.internal.builder.singlethreaded.SingleThreadedBuilder.build(SingleThreadedBuilder.java:56)
+[ERROR] 	at org.apache.maven.lifecycle.internal.LifecycleStarter.execute(LifecycleStarter.java:121)
+[ERROR] 	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:267)
+[ERROR] 	at org.apache.maven.DefaultMaven.doExecute(DefaultMaven.java:179)
+[ERROR] 	at org.apache.maven.DefaultMaven.execute(DefaultMaven.java:105)
+[ERROR] 	at org.apache.maven.cli.MavenCli.execute(MavenCli.java:1053)
+[ERROR] 	at org.apache.maven.cli.MavenCli.doMain(MavenCli.java:295)
+[ERROR] 	at org.apache.maven.cli.MavenCli.main(MavenCli.java:220)
+[ERROR] 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+[ERROR] 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+[ERROR] 	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+[ERROR] 	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+[ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.launchEnhanced(Launcher.java:255)
+[ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.launch(Launcher.java:201)
+[ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.mainWithExitCode(Launcher.java:362)
+[ERROR] 	at org.codehaus.plexus.classworlds.launcher.Launcher.main(Launcher.java:314)
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException",,
+ardielle/ardielle-java,07b7e4eac05c4e9defe419c86a95a9d6098a8a0b,47,8449,1,8,21,Apache-2.0,accepted,,fail,unknown,13.336,1,does_not_meet_automatic_filters,"marked for removal.
+[INFO] /C:/Users/SAMRUD~1/AppData/Local/Temp/migrationbench-3_wf_fp4/candidate/src/main/java/com/yahoo/tbin/TBinDecoder.java: Recompile with -Xlint:removal for details.
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /C:/Users/SAMRUD~1/AppData/Local/Temp/migrationbench-3_wf_fp4/candidate/src/main/java/com/yahoo/rdl/Value.java:[200,40] package javax.xml.bind does not exist
+[ERROR] /C:/Users/SAMRUD~1/AppData/Local/Temp/migrationbench-3_wf_fp4/candidate/src/main/java/com/yahoo/rdl/Value.java:[215,34] package javax.xml.bind does not exist
+[INFO] 2 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  9.765 s
+[INFO] Finished at: 2026-12-08T13:16:18+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.3:compile (default-compile) on project rdl-java: Compilation failure: Compilation failure: 
+[ERROR] /C:/Users/SAMRUD~1/AppData/Local/Temp/migrationbench-3_wf_fp4/candidate/src/main/java/com/yahoo/rdl/Value.java:[200,40] package javax.xml.bind does not exist
+[ERROR] /C:/Users/SAMRUD~1/AppData/Local/Temp/migrationbench-3_wf_fp4/candidate/src/main/java/com/yahoo/rdl/Value.java:[215,34] package javax.xml.bind does not exist
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+arielcarrera/cdi-spring-data-jpa-test,7bfa3ff908e86b5726413ea67b71a82b8ca96469,85,9890,1,40,706,Apache-2.0,accepted,,unknown,unknown,76.983,1,manual_review_incomplete_screen,"om/to jvnet-nexus-releases (https://maven.java.net/content/repositories/releases/): PKIX path validation failed: java.security.cert.CertPathValidatorException: validity check failed
+[WARNING] The artifact org.hibernate:hibernate-infinispan:jar:5.4.2.Final has been relocated to org.infinispan:infinispan-hibernate-cache-v53:jar:9.3.0.Final
+[INFO] 
+[INFO] --- resources:3.0.2:resources (default-resources) @ cdi-spring-data-jpa-test ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- compiler:3.8.0:compile (default-compile) @ cdi-spring-data-jpa-test ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 45 source files to C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-35sks17h\candidate\target\classes
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:13 min
+[INFO] Finished at: 2026-12-08T13:17:46+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.8.0:compile (default-compile) on project cdi-spring-data-jpa-test: Fatal error compiling: java.lang.ExceptionInInitializerError: Unable to make field private com.sun.tools.javac.processing.JavacProcessingEnvironment$DiscoveredProcessors com.sun.tools.javac.processing.JavacProcessingEnvironment.discoveredProcs accessible: module jdk.compiler does not ""opens com.sun.tools.javac.processing"" to unnamed module @47fbf95e -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException",,
+arielsegura/raml-java-mock-server,2ce7269720dac2bb596bc86637a1c72c2edac81d,9,889,1,4,15,Apache-2.0,accepted,,pass,pass,26.091,1,passes_automatic_filters_review_external_services,,,
+armenak/DataDefender,4e560eaecb632885af1e451b7d0cdaa7b7a999db,87,9611,1,21,42,Apache-2.0,accepted,,pass,fail,45.230,1,does_not_meet_automatic_filters,"mentUtilsTest.testLoad:206->load:51->load:56
+[ERROR] Errors: 
+[ERROR]   DBConnectionTest.initializationError � ExceptionInInitializer
+[ERROR]   MSSQLDBConnectionTest.initializationError � NoClassDefFound Could not initialize class org.mockito.internal.creation.cglib.ClassImposterizer$3
+[ERROR]   MySQLDBConnectionTest.initializationError � NoClassDefFound Could not initialize class org.mockito.internal.creation.cglib.ClassImposterizer$3
+[ERROR]   MetaDataTest.initializationError � NoClassDefFound Could not initialize class org.mockito.internal.creation.cglib.ClassImposterizer$3
+[ERROR]   AppPropertiesTest.testLoadPropertiesValid:45 � DatabaseDiscovery ERROR: Unable to load /C:/Users/SAMRUD%7E1/AppData/Local/Temp/migrationbench-pz9o8115/candidate/target/test-classes/AppPropertiesTest.properties
+[INFO] 
+[ERROR] Tests run: 41, Failures: 5, Errors: 5, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  41.692 s
+[INFO] Finished at: 2026-12-08T13:20:01+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project DataDefender: There are test failures.
+[ERROR] 
+[ERROR] See C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-pz9o8115\candidate\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+arteam/dropwizard-jdbi3,84333c9ef812a5b2749bc54224afc036af34f397,6,418,1,4,15,MIT,accepted,,pass,fail,30.553,1,does_not_meet_automatic_filters,"INFO] Results:
+[INFO] 
+[ERROR] Errors: 
+[ERROR]   HealthCheckTest.initializationError � Mockito 
+Mockito cannot mock this class: class org.jdbi.v3.core.Jdbi.
+
+Mockito can only non-private & non-final classes.
+If you're not sure why you're getting this error, please report to the mailing list.
+
+
+Java               : 17
+JVM vendor name    : Eclipse Adoptium
+JVM vendor version : 17.0.14+7
+JVM name           : OpenJDK 64-Bit Server VM
+JVM version        : 17.0.14+7
+JVM info           : mixed mode, sharing
+OS name            : Windows 11
+OS version         : 10.0
+
+
+Underlying exception : java.lang.reflect.InaccessibleObjectException: Unable to make protected final java.lang.Class java.lang.ClassLoader.findLoadedClass(java.lang.String) accessible: module java.base does not ""opens java.lang"" to unnamed module @382db087
+[INFO] 
+[ERROR] Tests run: 15, Failures: 0, Errors: 1, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  26.734 s
+[INFO] Finished at: 2026-12-08T13:20:38+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project dropwizard-jdbi3: 
+[ERROR] 
+[ERROR] See C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-zhzlcxkk\candidate\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+arteam/embedded-http-server,845a01954d472619a5d29f62833463599de3ea8f,8,700,1,3,10,MIT,accepted,,pass,pass,21.664,1,passes_automatic_filters_review_external_services,,,
+artipie/cargo-adapter,90d8a919cc2bba08f02e3ed827b1614c75fe082b,32,1884,1,15,41,MIT,accepted,,pass,pass,55.440,1,passes_automatic_filters_review_external_services,,,
+artipie/cocoa-adapter,062063a7df9912b66c3f1739f0895a5414363ae8,6,627,1,4,21,MIT,accepted,,pass,pass,45.476,1,passes_automatic_filters_review_external_services,,,
+artipie/npm-proxy-adapter,f586fe744f6f010be4e5c9311577491093e32485,34,3433,1,12,32,MIT,accepted,,pass,pass,118.447,1,passes_automatic_filters_review_external_services,,,
+artipie/vertx-server,ce19cea73c604634e0016988d9803a755203a544,6,669,1,2,10,MIT,accepted,,pass,pass,46.677,1,passes_automatic_filters_review_external_services,,,
+ArtyomPanfutov/loan-amortization-calculator,74c5d4fa5b1de97048fed87e4748da54fb7d7acc,30,3007,1,14,25,MIT,accepted,,pass,pass,20.248,1,passes_automatic_filters_review_external_services,,,
+asahaf/javacron,2dbf4a59f0022a4f4a4262087b88f75964681049,9,2036,1,4,891,MIT,accepted,,pass,pass,11.182,1,passes_automatic_filters_review_external_services,,,
+ascheman/ansible-inventory-java,7a1b0d3d592df0924c3584aab89139c22dabaef8,11,2223,1,3,15,MIT,accepted,,pass,pass,13.743,1,passes_automatic_filters_review_external_services,,,
+ASSERT-KTH/sorald,17f106c8e7b3aea25542966410c0b26c2e6c2e43,90,7542,1,44,55,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+error: RPC failed; curl 56 Recv failure: Connection was reset
+error: 7916 bytes of body are still expected
+fetch-pack: unexpected disconnect while reading sideband packet
+fatal: early EOF
+fatal: fetch-pack: invalid index-pack output
+",,
+assertj/assertj-guava,2e5bfa78adae4e06a71681b6ab725fdf1ed761d4,127,10993,1,87,355,Apache-2.0,accepted,,pass,pass,37.021,1,passes_automatic_filters_review_external_services,,,
+assertj/assertj-vavr,fa20d9625d0c290f25c8a0e8ca4bb036e955a6ed,193,15922,1,141,714,Apache-2.0,accepted,,pass,fail,51.325,1,does_not_meet_automatic_filters,"s(DefaultLauncher.java:202)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:181)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:128)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:150)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:124)
+	at org.apache.maven.surefire.booter.ForkedBooter.invokeProviderInSameClassLoader(ForkedBooter.java:384)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:345)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:126)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:418)
+
+[INFO] 
+[ERROR] Tests run: 714, Failures: 93, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  47.502 s
+[INFO] Finished at: 2026-12-08T13:30:58+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:2.22.2:test (default-test) on project assertj-vavr: There are test failures.
+[ERROR] 
+[ERROR] Please refer to C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-ni35xj3h\candidate\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+asterisk-java/asterisk-java,84d890b8b852b6d3f14768ec651dbb710eacf57b,911,102716,1,121,358,Apache-2.0,accepted,,unknown,unknown,978.392,1,does_not_meet_automatic_filters,[WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\SAMRUD~1\\AppData\\Local\\Temp\\migrationbench-xx_yjyb4\\candidate',,
+Atrox/haikunatorjava,d4d4ee4d63b52264819a63be1a007457f6e6756b,2,217,1,1,13,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/Atrox/haikunatorjava.git/': Could not resolve host: github.com
+",,
+atteo/xml-combiner,f57893f375dd50b7214c6c91e00fee6427bc2ae1,8,1939,1,1,21,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/atteo/xml-combiner.git/': Could not resolve host: github.com
+",,
+attivio/scmsynchronizer,60c79d27c637874f6e2229db9550423d22c97697,16,1519,1,6,16,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/attivio/scmsynchronizer.git/': Could not resolve host: github.com
+",,
+augustt198/lumen,69ba5288a6af11a1d1e66dfcba30331c1eaee357,163,10088,1,16,38,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/augustt198/lumen.git/': Could not resolve host: github.com
+",,
+avaje/classpath-scanner,5f5847e5b7e4ea6767027b6a8e7fc0c67d6feef2,34,2282,1,10,24,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/avaje/classpath-scanner.git/': Could not resolve host: github.com
+",,
+AvanzaBank/carbon-java-relay,86a6aca15b8d126cb224847f0ce40653c9184375,26,2358,1,11,16,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/AvanzaBank/carbon-java-relay.git/': Could not resolve host: github.com
+",,
+avivcarmis/java-red,90e55c4a386a7b031ee0f3a866bc4235ab662e09,17,12643,1,3,189,MIT,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/avivcarmis/java-red.git/': Could not resolve host: github.com
+",,
+aws/amazon-neptune-sigv4-signer,f24889a4114fe46f1517e52f1e16c679122650c5,12,1613,1,4,23,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/aws/amazon-neptune-sigv4-signer.git/': Could not resolve host: github.com
+",,
+aws/aws-secretsmanager-caching-java,f841e698b1f8f2ff9393693ebfebe44387600ffc,12,1864,1,4,32,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git clone failed:
+fatal: unable to access 'https://github.com/aws/aws-secretsmanager-caching-java.git/': Could not resolve host: github.com
+",,
+aws/aws-secretsmanager-jdbc,0a6ca019ab3299ac7c222c85285abb76b3a79641,22,3431,1,11,106,Apache-2.0,accepted,,pass,fail,45.789,1,does_not_meet_automatic_filters,""" field in method setInternalState.
+[ERROR]   AWSSecretsManagerMariaDBDriverTest.initializationError � Runtime Internal error: Failed to find the ""modifiers"" field in method setInternalState.
+[ERROR]   AWSSecretsManagerMySQLDriverTest.initializationError � Runtime Internal error: Failed to find the ""modifiers"" field in method setInternalState.
+[ERROR]   AWSSecretsManagerOracleDriverTest.initializationError � Runtime Internal error: Failed to find the ""modifiers"" field in method setInternalState.
+[ERROR]   AWSSecretsManagerPostgreSQLDriverTest.initializationError � Runtime Internal error: Failed to find the ""modifiers"" field in method setInternalState.
+[ERROR]   AWSSecretsManagerRedshiftDriverTest.initializationError � Runtime Internal error: Failed to find the ""modifiers"" field in method setInternalState.
+[INFO] 
+[ERROR] Tests run: 37, Failures: 0, Errors: 7, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  40.090 s
+[INFO] Finished at: 2026-12-08T14:21:26+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project aws-secretsmanager-jdbc: 
+[ERROR] 
+[ERROR] See C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-5eipgm6v\candidate\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+aws/event-ruler,3f3614fdac2e95c0a93fc3531916bdf235656a05,96,26031,1,39,665,Apache-2.0,accepted,,pass,pass,104.824,1,passes_automatic_filters_review_external_services,,,
+aws/personalize-kafka-connector,d4b5879d4f00ee9d1593f15a7ece7508c3057eb8,22,1834,1,10,32,Apache-2.0,accepted,,pass,pass,30.168,1,passes_automatic_filters_review_external_services,,,
+awslabs/amazon-sqs-java-extended-client-lib,e1b1b011a1239243a31c666ec7337df7a75a2aa1,6,3340,1,2,36,Apache-2.0,accepted,,pass,pass,20.850,1,passes_automatic_filters_review_external_services,,,
+awslabs/aws-device-farm-jenkins-plugin,5c15e82917704b2995f98a76cf4ae26502062b1a,30,6061,1,2,23,Apache-2.0,accepted,,fail,unknown,263.526,1,does_not_meet_automatic_filters,"es defined in http://docs.oracle.com/javase/8/docs/api/ are in the unnamed module.
+[WARNING] 2 warnings
+[INFO] 
+[INFO] --- resources:3.0.2:resources (default-resources) @ aws-device-farm ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 38 resources
+[INFO] 
+[INFO] --- compiler:3.6.1:compile (default-compile) @ aws-device-farm ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 28 source files to C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-kuk80w0s\candidate\target\classes
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] java.nio.file.NoSuchFileException: C:\Users\Samruddhi\AppData\Local\Temp\migrationbench-kuk80w0s\candidate\target\classes\META-INF\annotations\hudson.Extension
+[INFO] 1 error
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  04:19 min
+[INFO] Finished at: 2026-12-08T14:29:08+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.6.1:compile (default-compile) on project aws-device-farm: Compilation failure
+[ERROR] java.nio.file.NoSuchFileException: C:\Users\Samruddhi\AppData\Local\Temp\migrationbench-kuk80w0s\candidate\target\classes\META-INF\annotations\hudson.Extension
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+awslabs/aws-eventstream-java,e1efde26919d63f22ac203d63d530c8b24915227,15,1940,1,6,19,Apache-2.0,accepted,,pass,pass,20.504,1,passes_automatic_filters_review_external_services,,,
+awslabs/payload-offloading-java-common-lib-for-aws,7c826fccce39c589d06abffa0c7f912115212dba,17,1101,1,5,20,Apache-2.0,accepted,,pass,pass,20.731,1,passes_automatic_filters_review_external_services,,,
+Axway-API-Management-Plus/apim-password-cert-env,053d750b39b14d0ef6a9092712f47ec355c27229,9,1953,1,4,36,Apache-2.0,accepted,,unknown,unknown,3.674,1,manual_review_incomplete_screen,"[INFO] Scanning for projects...
+[ERROR] [ERROR] Some problems were encountered while processing the POMs:
+[ERROR] 'repositories.repository.id' must not be 'local', this identifier is reserved for the local repository, using it for other repositories will corrupt your repository metadata. @ line 23, column 17
+ @ 
+[ERROR] The build could not read 1 project -> [Help 1]
+[ERROR]   
+[ERROR]   The project com.axway:apim-env-module:1.1.12 (C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-k16fe6j6\candidate\pom.xml) has 1 error
+[ERROR]     'repositories.repository.id' must not be 'local', this identifier is reserved for the local repository, using it for other repositories will corrupt your repository metadata. @ line 23, column 17
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/ProjectBuildingException",,
+ayaanqui/expression-resolver,737ed677337793dbeee794e78af759ce4adcd6da,9,1113,1,3,21,MIT,accepted,,pass,pass,8.151,1,passes_automatic_filters_review_external_services,,,
+babyblue94520/buffer-id,4698c95f9282eff3a8a1716aeda3edb55bb92c42,17,759,1,2,10,Apache-2.0,accepted,,pass,pass,22.499,1,passes_automatic_filters_review_external_services,,,
+BalajiDany/lantern-server,e8b2610717e0824eaf34aef663b04cfd22a61f0a,85,4677,1,14,13,Apache-2.0,accepted,,unknown,unknown,10.854,1,manual_review_incomplete_screen,"FO] Scanning for projects...
+[INFO] Loaded 24795 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ---------------------< com.project:lantern-server >---------------------
+[INFO] Building lantern-server 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.1.0:resources (default-resources) @ lantern-server ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 3 resources
+[INFO] Copying 18 resources
+[INFO] 
+[INFO] --- compiler:3.8.1:compile (default-compile) @ lantern-server ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 70 source files to C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-cwmigii3\candidate\target\classes
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  7.489 s
+[INFO] Finished at: 2026-12-08T14:31:12+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.8.1:compile (default-compile) on project lantern-server: Fatal error compiling: java.lang.IllegalAccessError: class lombok.javac.apt.LombokProcessor (in unnamed module @0x47b71556) cannot access class com.sun.tools.javac.processing.JavacProcessingEnvironment (in module jdk.compiler) because module jdk.compiler does not export com.sun.tools.javac.processing to unnamed module @0x47b71556 -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException",,
+Bandwidth/async-sqs,a0b5ecd0238627734df007d70e19329a748f28b7,93,5563,1,36,153,MIT,accepted,,fail,unknown,15.300,1,does_not_meet_automatic_filters,"ava/com/bandwidth/sqs/queue/buffer/KeyedTaskBuffer.java:[130,6] cannot find symbol
+[ERROR]   symbol:   class PreDestroy
+[ERROR]   location: class com.bandwidth.sqs.queue.buffer.KeyedTaskBuffer<K,D>
+[ERROR] /C:/Users/SAMRUD~1/AppData/Local/Temp/migrationbench-it0zm7qo/candidate/src/main/java/com/bandwidth/sqs/queue/buffer/BufferedStringSqsQueue.java:[117,6] cannot find symbol
+[ERROR]   symbol:   class PreDestroy
+[ERROR]   location: class com.bandwidth.sqs.queue.buffer.BufferedStringSqsQueue
+[ERROR] /C:/Users/SAMRUD~1/AppData/Local/Temp/migrationbench-it0zm7qo/candidate/src/main/java/com/bandwidth/sqs/consumer/SqsConsumer.java:[162,6] cannot find symbol
+[ERROR]   symbol:   class PreDestroy
+[ERROR]   location: class com.bandwidth.sqs.consumer.SqsConsumer<T>
+[ERROR] /C:/Users/SAMRUD~1/AppData/Local/Temp/migrationbench-it0zm7qo/candidate/src/main/java/com/bandwidth/sqs/queue/MappingSqsQueue.java:[80,6] cannot find symbol
+[ERROR]   symbol:   class PreDestroy
+[ERROR]   location: class com.bandwidth.sqs.queue.MappingSqsQueue<T,U>
+[ERROR] /C:/Users/SAMRUD~1/AppData/Local/Temp/migrationbench-it0zm7qo/candidate/src/main/java/com/bandwidth/sqs/publisher/MappingSqsMessagePublisher.java:[28,6] cannot find symbol
+[ERROR]   symbol:   class PreDestroy
+[ERROR]   location: class com.bandwidth.sqs.publisher.MappingSqsMessagePublisher<T,U>
+[ERROR] /C:/Users/SAMRUD~1/AppData/Local/Temp/migrationbench-it0zm7qo/candidate/src/main/java/com/bandwidth/sqs/queue/RetryingSqsQueue.java:[90,6] cannot find symbol
+[ERROR]   symbol:   class PreDestroy
+[ERROR]   location: class com.bandwidth.sqs.queue.RetryingSqsQueue<T>
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+BastiaanJansen/jwt-java,6fd4b8c9bc0be0553e46ba490a22088a49517b58,25,2239,1,7,118,MIT,accepted,,pass,pass,10.123,1,passes_automatic_filters_review_external_services,,,
+baswerc/routes,9afeebb681732904f44516c32d1a4e6027add09d,117,13270,1,32,32,Apache-2.0,accepted,,unknown,unknown,18.256,1,manual_review_incomplete_screen,"ARNING] Could not transfer metadata /.meta/prefixes.txt from/to jvnet-nexus-releases (https://maven.java.net/content/repositories/releases/): PKIX path validation failed: java.security.cert.CertPathValidatorException: validity check failed
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ routes ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:2.3.2:compile (default-compile) @ routes ---
+[INFO] Compiling 85 source files to C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-11vw6ncz\candidate\target\classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ routes ---
+[INFO] skip non existing resourceDirectory C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-11vw6ncz\candidate\src\test\resources
+[INFO] 
+[INFO] --- compiler:2.3.2:testCompile (default-testCompile) @ routes ---
+[INFO] Compiling 32 source files to C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-11vw6ncz\candidate\target\test-classes
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ routes ---
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  14.520 s
+[INFO] Finished at: 2026-12-08T14:32:14+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project routes: The used JUnit Version 4.11 is not supported anymore. Please update to version 4.12+ -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException",,
+bbeck/token-bucket,5eb0ef5a209145a627e14e8448f4f3fc103ccc35,7,942,1,3,38,Apache-2.0,accepted,,pass,fail,8.829,1,does_not_meet_automatic_filters,"s org.mockito.internal.creation.cglib.ClassImposterizer$3
+[ERROR]   TokenBucketImplTest.<init>:32 � ExceptionInInitializer
+[ERROR]   TokenBucketImplTest.<init>:32 � NoClassDefFound Could not initialize class org.mockito.internal.creation.cglib.ClassImposterizer$3
+[ERROR]   TokenBucketImplTest.<init>:32 � NoClassDefFound Could not initialize class org.mockito.internal.creation.cglib.ClassImposterizer$3
+[ERROR]   TokenBucketImplTest.<init>:32 � NoClassDefFound Could not initialize class org.mockito.internal.creation.cglib.ClassImposterizer$3
+[ERROR]   TokenBucketImplTest.<init>:32 � NoClassDefFound Could not initialize class org.mockito.internal.creation.cglib.ClassImposterizer$3
+[ERROR]   TokenBucketImplTest.<init>:32 � NoClassDefFound Could not initialize class org.mockito.internal.creation.cglib.ClassImposterizer$3
+[INFO] 
+[ERROR] Tests run: 38, Failures: 0, Errors: 26, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.245 s
+[INFO] Finished at: 2026-12-08T14:32:28+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project token-bucket: 
+[ERROR] 
+[ERROR] See C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-ukiztw6a\candidate\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+bbejeck/sql-for-lucene,47000a9477ae7930e2ad8b9f8e9f57981c8430e2,29,7203,1,8,50,Apache-2.0,accepted,,unknown,unknown,,,manual_review_incomplete_screen,"Git checkout failed:
+fatal: unable to read tree (47000a9477ae7930e2ad8b9f8e9f57981c8430e2)
+",,
+bduisenov/validator,d17a2fda6470523fd39a71f012e37239d073b875,11,1122,1,1,32,Apache-2.0,accepted,,unknown,unknown,8.344,1,manual_review_incomplete_screen,"or projects...
+[INFO] 
+[INFO] -------------------< com.github.bduisenov:validator >-------------------
+[INFO] Building com.github.bduisenov:validator 0.0.5-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 24795 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ validator ---
+[INFO] skip non existing resourceDirectory C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-a1qq4m5u\candidate\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ validator ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 10 source files with javac [debug target 1.8] to target\classes
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.784 s
+[INFO] Finished at: 2026-12-08T14:32:50+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.16.0:compile (default-compile) on project validator: Fatal error compiling: java.lang.ExceptionInInitializerError: Unable to make field private com.sun.tools.javac.processing.JavacProcessingEnvironment$DiscoveredProcessors com.sun.tools.javac.processing.JavacProcessingEnvironment.discoveredProcs accessible: module jdk.compiler does not ""opens com.sun.tools.javac.processing"" to unnamed module @454e9d65 -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException",,
+BelmoMusta/ObjectValidation,5fa0b78ec1d38d5349a342ca3d9006a42f82f3cc,25,2168,1,10,20,MIT,accepted,,unknown,unknown,8.445,1,manual_review_incomplete_screen,"emp/migrationbench-ix4mulc9/candidate/src/main/java/io/github/belmomusta/validation/utils/ArrayUtils.java: C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-ix4mulc9\candidate\src\main\java\io\github\belmomusta\validation\utils\ArrayUtils.java uses unchecked or unsafe operations.
+[INFO] /C:/Users/SAMRUD~1/AppData/Local/Temp/migrationbench-ix4mulc9/candidate/src/main/java/io/github/belmomusta/validation/utils/ArrayUtils.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ validation ---
+[INFO] skip non existing resourceDirectory C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-ix4mulc9\candidate\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ validation ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 10 source files with javac [debug target 1.8] to target\test-classes
+[WARNING] bootstrap class path not set in conjunction with -source 8
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ validation ---
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.061 s
+[INFO] Finished at: 2026-12-08T14:33:04+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project validation: The used JUnit Version 4.11 is not supported anymore. Please update to version 4.12+ -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException",,
+bencampion/bit-wrapper,d8cf83cc50fce68a40db614a438358c336aed4c0,42,2004,1,21,116,Apache-2.0,accepted,,fail,unknown,9.044,1,does_not_meet_automatic_filters,"sers\SAMRUD~1\AppData\Local\Temp\migrationbench-2zpezlxd\candidate\target\classes
+[INFO] -------------------------------------------------------------
+[WARNING] COMPILATION WARNING : 
+[INFO] -------------------------------------------------------------
+[WARNING] /C:/Users/SAMRUD~1/AppData/Local/Temp/migrationbench-2zpezlxd/candidate/src/main/java/uk/recurse/bitwrapper/BitWrapper.java:[115,45] newInstance() in java.lang.Class has been deprecated
+[INFO] 1 warning
+[INFO] -------------------------------------------------------------
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /C:/Users/SAMRUD~1/AppData/Local/Temp/migrationbench-2zpezlxd/candidate/src/main/java/uk/recurse/bitwrapper/BitWrapper.java: warnings found and -Werror specified
+[INFO] 1 error
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.381 s
+[INFO] Finished at: 2026-12-08T14:33:18+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.3:compile (default-compile) on project bit-wrapper: Compilation failure
+[ERROR] /C:/Users/SAMRUD~1/AppData/Local/Temp/migrationbench-2zpezlxd/candidate/src/main/java/uk/recurse/bitwrapper/BitWrapper.java: warnings found and -Werror specified
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+benjiman/expressions,7ed6748aca423f4688b84167828a89ca805c3793,98,4600,1,26,106,MIT,accepted,,unknown,unknown,9.908,1,manual_review_incomplete_screen,"idate\target\test-classes
+[WARNING] /C:/Users/SAMRUD~1/AppData/Local/Temp/migrationbench-g2vbrosa/candidate/src/test/java/uk/co/benjiweber/expressions/CurryTest.java: C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-g2vbrosa\candidate\src\test\java\uk\co\benjiweber\expressions\CurryTest.java uses or overrides a deprecated API that is marked for removal.
+[WARNING] /C:/Users/SAMRUD~1/AppData/Local/Temp/migrationbench-g2vbrosa/candidate/src/test/java/uk/co/benjiweber/expressions/CurryTest.java: Recompile with -Xlint:removal for details.
+[WARNING] /C:/Users/SAMRUD~1/AppData/Local/Temp/migrationbench-g2vbrosa/candidate/src/test/java/uk/co/benjiweber/expressions/caseclass/DecompositionConstructorReferenceTest.java: Some input files use unchecked or unsafe operations.
+[WARNING] /C:/Users/SAMRUD~1/AppData/Local/Temp/migrationbench-g2vbrosa/candidate/src/test/java/uk/co/benjiweber/expressions/caseclass/DecompositionConstructorReferenceTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ expressions ---
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  6.444 s
+[INFO] Finished at: 2026-12-08T14:33:34+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project expressions: The used JUnit Version 4.11 is not supported anymore. Please update to version 4.12+ -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException",,
+Bernardo-MG/dice-notation-java,dd284ff011151685573b81334e912863f941595b,118,11544,1,70,90,Apache-2.0,accepted,,pass,pass,33.463,1,passes_automatic_filters_review_external_services,,,
+Bernardo-MG/maven-site-fixer,f25bd73bf20bdd4b5da0cedeb614142fb628d4e8,19,3328,1,15,73,MIT,accepted,,pass,pass,14.354,1,passes_automatic_filters_review_external_services,,,
+bigdream96/chess-game,7c70f944b71bdf7fc949057720bf176e7e92fe8b,45,2831,1,8,53,MIT,accepted,,pass,pass,8.585,1,passes_automatic_filters_review_external_services,,,
+biocryst/biozernike,8fa5c92f3d1f87855472d10ec9a9b3301834c96d,26,3907,1,5,10,MIT,accepted,,pass,pass,60.072,1,passes_automatic_filters_review_external_services,,,
+bitflow-stream/bitflow4j,193f884efa451f772ddfb08c1be11cf4a6ac850f,184,22897,1,22,47,Apache-2.0,accepted,,pass,fail,30.626,1,does_not_meet_automatic_filters,"recognition error at: '~'
+2026-12-08 14:36:58 [31mSEVERE [36mbitflow4j.script.Main executeMain [0mFailed to parse Bitflow script:
+2026-12-08 14:36:58 [31mSEVERE [36mjava.util.stream.ForEachOps$ForEachOp$OfRef accept [0m	Could not create source: File not found: C:\Users\SAMRUD
+""
+[ERROR] Errors: 
+[ERROR]   TestMarshaller.testBinaryAllHeadersDirect:103->testAllHeadersDirect:53 � InaccessibleObject
+[ERROR]   TestMarshaller.testCsvAllHeadersDirect:108->testAllHeadersDirect:53 � InaccessibleObject
+[ERROR]   MainTest.testJSONCapabilitiesPrinting:83 � JsonSyntax java.lang.IllegalStateEx...
+[ERROR]   ScriptCompilationTest.testInput:65->script:40 � Compilation Could not create s...
+[ERROR]   ScriptCompilationTest.testSomeSteps:85->script:40 � Compilation Could not crea...
+[INFO] 
+[ERROR] Tests run: 47, Failures: 1, Errors: 5, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  27.158 s
+[INFO] Finished at: 2026-12-08T14:37:01+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.0.0-M1:test (default-test) on project bitflow4j: There are test failures.
+[ERROR] 
+[ERROR] Please refer to C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-zad_b9ia\candidate\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+bjansen/swagger-schema-validator,c13dca54255fe77458495fbfbc5ab9c815e75db8,13,1277,1,1,26,MIT,accepted,,pass,pass,21.498,1,passes_automatic_filters_review_external_services,,,
+bkiers/ecmascript-parser,01b6c20917b16d2e7a9837809d7d9c6565b92673,6,2547,1,3,118,MIT,accepted,,unknown,unknown,14.390,1,manual_review_incomplete_screen,"e '8'
+[WARNING] Supported source version 'RELEASE_6' from annotation processor 'org.sonatype.guice.bean.scanners.index.SisuIndexAPT6' less than -source '8'
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ ecmascript-parser ---
+[INFO] skip non existing resourceDirectory C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-61ld75ea\candidate\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ ecmascript-parser ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug target 1.8] to target\test-classes
+[WARNING] bootstrap class path not set in conjunction with -source 8
+[WARNING] Supported source version 'RELEASE_6' from annotation processor 'org.antlr.v4.runtime.misc.NullUsageProcessor' less than -source '8'
+[WARNING] Supported source version 'RELEASE_6' from annotation processor 'org.sonatype.guice.bean.scanners.index.SisuIndexAPT6' less than -source '8'
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ ecmascript-parser ---
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  10.685 s
+[INFO] Finished at: 2026-12-08T14:37:48+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project ecmascript-parser: The used JUnit Version 4.11 is not supported anymore. Please update to version 4.12+ -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException",,
+bkiers/Liqp,980beec1fb8c68c5d4691a5952821406a9d6035f,227,21641,1,101,600,MIT,accepted,,pass,fail,23.271,1,does_not_meet_automatic_filters,"ava:138)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   TemplateTest.parseWithInputStream:138 
+Expected: is ""HEADER\n""
+     but: was ""HEADER\r\n""
+[ERROR]   IncludeTest.renderTest:50 
+Expected: is ""\ncolor: ''\nshape: 'circle'\ncolor: 'red'\nshape: 'circle'\ncolor: 'blue'\nshape: 'circle'\n\ncolor: 'red'\nshape: 'square'""
+     but: was ""\ncolor: ''\r\nshape: 'circle'\ncolor: 'red'\r\nshape: 'circle'\ncolor: 'blue'\r\nshape: 'circle'\n\ncolor: 'red'\r\nshape: 'square'""
+[ERROR]   IncludeTest.renderWithShouldWorkInLiquid:120 expected:<color: 'red'[]
+shape: ''> but was:<color: 'red'[
+]
+shape: ''>
+[ERROR]   IncludeTest.testIncludesMissingValues:461 expected:<list: 12[
+inner: 1
+n: 1
+list: 12
+inner: 2
+n: 2]
+> but was:<list: 12[
+inner: 1
+n: 1
+list: 12
+inner: 2
+n: 2
+]
+>
+[INFO] 
+[ERROR] Tests run: 600, Failures: 4, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  19.657 s
+[INFO] Finished at: 2026-12-08T14:38:20+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:2.22.2:test (default-test) on project liqp: There are test failures.
+[ERROR] 
+[ERROR] Please refer to C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-xiafvjbq\candidate\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+bkiers/PCREParser,262ba6b4f7db35a1af0b624f6a468e04e604381d,4,2567,1,3,169,MIT,accepted,,unknown,unknown,19.041,1,manual_review_incomplete_screen,"rs/SAMRUD~1/AppData/Local/Temp/migrationbench-0j63sn2b/candidate/target/generated-sources/antlr3/pcreparser/PCREParser.java: C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-0j63sn2b\candidate\target\generated-sources\antlr3\pcreparser\PCREParser.java uses unchecked or unsafe operations.
+[INFO] /C:/Users/SAMRUD~1/AppData/Local/Temp/migrationbench-0j63sn2b/candidate/target/generated-sources/antlr3/pcreparser/PCREParser.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ PCREParser ---
+[INFO] skip non existing resourceDirectory C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-0j63sn2b\candidate\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ PCREParser ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 3 source files with javac [debug target 1.8] to target\test-classes
+[WARNING] bootstrap class path not set in conjunction with -source 8
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ PCREParser ---
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  15.294 s
+[INFO] Finished at: 2026-12-08T14:38:47+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.6.1:test (default-test) on project PCREParser: The used JUnit Version 4.11 is not supported anymore. Please update to version 4.12+ -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException",,
+Blazemeter/xtn5250,240e00411e0c21995e87f5a36dd0f6fee2929af8,93,20762,1,4,20,Apache-2.0,accepted,,pass,fail,63.401,1,does_not_meet_automatic_filters,"(C) COPYRIGHT IBM CORP. 1980, 2013.     ]
+"">
+[INFO] 
+[ERROR] Tests run: 20, Failures: 5, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  59.774 s
+[INFO] Finished at: 2026-12-08T14:39:57+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:2.22.2:test (default-test) on project xtn5250: There are test failures.
+[ERROR] 
+[ERROR] Please refer to C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-mq8dg8yt\candidate\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException",,
+blinkfox/beacon,ae88845696a61218b95b9cc6502b38d7afa087a8,26,1354,1,11,19,Apache-2.0,accepted,,unknown,unknown,19.384,1,manual_review_incomplete_screen,"validity check failed
+[INFO] 
+[INFO] --- jacoco:0.8.3:prepare-agent (agent) @ beacon ---
+[INFO] argLine set to -javaagent:C:\\Users\\Samruddhi\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.3\\org.jacoco.agent-0.8.3-runtime.jar=destfile=C:\\Users\\SAMRUD~1\\AppData\\Local\\Temp\\migrationbench-y0glvu6m\\candidate\\target\\jacoco.exec
+[INFO] 
+[INFO] --- resources:3.1.0:resources (default-resources) @ beacon ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Copying 1582 resources
+[INFO] Copying 8 resources to META-INF/resources
+[INFO] 
+[INFO] --- compiler:3.8.0:compile (default-compile) @ beacon ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 15 source files to C:\Users\SAMRUD~1\AppData\Local\Temp\migrationbench-y0glvu6m\candidate\target\classes
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  15.566 s
+[INFO] Finished at: 2026-12-08T14:40:24+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.8.0:compile (default-compile) on project beacon: Fatal error compiling: java.lang.ExceptionInInitializerError: Unable to make field private com.sun.tools.javac.processing.JavacProcessingEnvironment$DiscoveredProcessors com.sun.tools.javac.processing.JavacProcessingEnvironment.discoveredProcs accessible: module jdk.compiler does not ""opens com.sun.tools.javac.processing"" to unnamed module @3316527e -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException",,
