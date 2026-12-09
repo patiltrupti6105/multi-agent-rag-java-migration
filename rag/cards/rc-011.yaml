@@ -1,0 +1,39 @@
+id: rc-011
+title: JDK 9 changes default locale data from JDK 8 behavior
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [locale, internationalization, date-formatting, runtime-behavior]
+symptoms:
+  - >-
+    Dates, times, numbers, currencies, or other locale-sensitive output differs
+    after moving an application from JDK 8 to JDK 9 or later. Parsing code or
+    tests that depend on a specific formatted string may also behave
+    differently.
+cause: >-
+  JDK 9 enabled Unicode CLDR locale data by default. JDK 8 included CLDR data
+  but did not enable it by default. Locale-sensitive services can therefore
+  produce different output across the migration.
+fix: >-
+  Identify locale-sensitive formatting and parsing in the application. Add
+  tests for the locales and values the product supports, then update code or
+  expectations to use explicit locale-aware formats where appropriate. If
+  temporary JDK 8-compatible behavior is required, Oracle documents placing
+  COMPAT before CLDR in java.locale.providers; verify this setting for the
+  target JDK and treat it as a compatibility measure.
+before_after: |
+  Before: tests assume the JDK 8 default text for locale-sensitive dates,
+  numbers, or currencies.
+  After: tests use explicit locales and validate the application's intended
+  presentation and parsing behavior on the target JDK.
+pitfalls:
+  - >-
+    Do not treat a changed formatted string as proof that the underlying date,
+    number, or currency value changed; inspect formatting and parsing paths.
+  - >-
+    Do not set a global compatibility property without checking its effect on
+    every locale-sensitive part of the application.
+sources:
+  - https://openjdk.org/jeps/252
+  - https://docs.oracle.com/en/java/javase/17/migrate/migrating-jdk-8-later-jdk-releases.html
+  - https://docs.oracle.com/en/java/javase/17/intl/internationalization-enhancements1.html

@@ -1,0 +1,36 @@
+id: rc-008
+title: JDK 14 removes Pack200 tools and APIs
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [pack200, jar, build-tools, removed-apis]
+symptoms:
+  - >-
+    A build or release script that invokes pack200 or unpack200 cannot use
+    those tools on JDK 14 or later.
+  - >-
+    Source that references java.util.jar.Pack200 or its nested packer and
+    unpacker APIs no longer compiles on JDK 14 or later.
+cause: >-
+  JEP 367 removed the pack200 and unpack200 tools and the Pack200 API from JDK
+  14. The tools and API had been deprecated for removal in JDK 11.
+fix: >-
+  Find Pack200 calls in build scripts, release pipelines, and source code.
+  Replace or remove the affected packaging step using a distribution approach
+  supported by the project and its consumers. Rebuild and test produced
+  artifacts; do not assume another compression method is format-compatible.
+before_after: |
+  Before: release automation invokes pack200/unpack200 or source uses
+  java.util.jar.Pack200.
+  After: the project uses a packaging workflow supported by the target JDK,
+  and consumers can still install and run the produced artifacts.
+pitfalls:
+  - >-
+    Pack200 removal affects tools and API usage; ordinary JAR creation and
+    reading are separate concerns and should be checked independently.
+  - >-
+    Do not replace the packaging step with an untested archive format or
+    assume consumers accept a changed distribution format.
+sources:
+  - https://openjdk.org/jeps/367
+  - https://docs.oracle.com/en/java/javase/17/migrate/removed-tools-and-components.html

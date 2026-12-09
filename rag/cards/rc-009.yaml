@@ -1,0 +1,35 @@
+id: rc-009
+title: JDK 14 removes the CMS garbage collector
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [garbage-collection, cms, jvm-options, runtime]
+symptoms:
+  - >-
+    A Java launch configuration selects the CMS collector or supplies
+    CMS-specific options. JDK 14 and later cannot run with the removed CMS
+    collector; exact startup diagnostics depend on the flags used.
+cause: >-
+  The Concurrent Mark Sweep garbage collector was deprecated in JDK 9 and
+  removed in JDK 14 by JEP 363. A runtime configuration that selects an
+  unavailable collector is not valid on the target JDK.
+fix: >-
+  Search startup scripts, service definitions, container settings, and build
+  configuration for CMS selection and CMS-only options. Remove obsolete flags
+  and choose a collector supported by the target runtime after measuring the
+  application's pause-time, throughput, and memory behavior.
+before_after: |
+  Before: production startup includes CMS collector flags copied from a JDK 8
+  runtime configuration.
+  After: startup uses only options supported by the target JDK, and the chosen
+  collector is validated against the application's runtime requirements.
+pitfalls:
+  - >-
+    Do not assume a different collector has identical pause-time or throughput
+    behavior; measure the application under representative workloads.
+  - >-
+    Remove only flags confirmed to be CMS-specific; review other JVM options
+    separately against the target JDK's documentation.
+sources:
+  - https://openjdk.org/jeps/363
+  - https://docs.oracle.com/en/java/javase/17/migrate/removed-tools-and-components.html

@@ -1,0 +1,41 @@
+id: rc-007
+title: JDK 15 no longer bundles the Nashorn JavaScript engine
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [javascript, nashorn, scripting, removed-components]
+symptoms:
+  - >-
+    An application that requests the Nashorn script engine may no longer find
+    the bundled engine on JDK 15 or later. Code that assumes an engine was
+    returned can fail later; the exact failure depends on how the application
+    handles a missing engine.
+  - >-
+    Build or launch scripts that invoke the jjs tool fail when that tool is
+    unavailable on JDK 15 or later.
+cause: >-
+  The Nashorn JavaScript engine, its Nashorn-specific APIs, and the jjs tool
+  were removed in JDK 15 after being deprecated for removal in JDK 11. JEP 372
+  describes the removal.
+fix: >-
+  Search for Nashorn-specific imports, ScriptEngineManager lookups, and jjs
+  invocations. Decide whether the application still needs JavaScript support.
+  If it does, select and explicitly provide a compatible engine after checking
+  its Java interoperability and security requirements; do not assume a
+  drop-in replacement or prescribe a version without project evidence.
+before_after: |
+  Before: JavaScript execution depends on the engine bundled with the JDK or
+  a build step invokes jjs.
+  After: the application either removes the unused scripting path or declares
+  and tests a separately selected engine.
+pitfalls:
+  - >-
+    Do not confuse Nashorn-specific APIs with the general Java scripting API;
+    inspect which classes and engine names the project actually uses.
+  - >-
+    Do not add an engine dependency until its compatibility and security
+    settings have been reviewed for the application's scripts.
+sources:
+  - https://openjdk.org/jeps/372
+  - https://docs.oracle.com/en/java/javase/17/migrate/removed-tools-and-components.html
+  - https://docs.oracle.com/en/java/javase/17/docs/api/java.scripting/javax/script/ScriptEngineManager.html
