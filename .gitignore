@@ -51,3 +51,9 @@ Thumbs.db
 results/*
 !results/.gitkeep
 data/knowledge_base/chroma/
+
+# Local experiment repositories
+experiments/candidate_repos/
+candidates/
+experiments/repos.csv
+

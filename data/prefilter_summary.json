@@ -1,0 +1,12 @@
+{
+  "input_file": "data\\raw\\migrationbench\\test.csv",
+  "total_rows": 5102,
+  "accepted_rows": 1277,
+  "rejected_rows": 3825,
+  "minimum_test_count": 10,
+  "rejection_reason_counts": {
+    "below_minimum_test_count": 2173,
+    "missing_or_invalid_num_test_cases": 1282,
+    "not_exactly_one_pom_metadata": 1009
+  }
+}
