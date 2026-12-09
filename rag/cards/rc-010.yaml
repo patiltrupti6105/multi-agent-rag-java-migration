@@ -1,0 +1,37 @@
+id: rc-010
+title: Use jdeps to find static references to internal JDK APIs
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [jdeps, internal-apis, migration-analysis, modules]
+symptoms:
+  - >-
+    A migration investigation needs to identify whether application classes
+    or dependencies refer to unsupported internal JDK APIs before testing on
+    JDK 17.
+cause: >-
+  Oracle's JDK migration guide recommends jdeps for static dependency analysis
+  and documents the -jdkinternals option for looking for internal JDK API use.
+  Static analysis does not detect every dependency, including reflective
+  access that is constructed dynamically.
+fix: >-
+  Run jdeps with -jdkinternals against the application's compiled classes or
+  packaged artifact and review each reported dependency. Prefer a supported
+  public API or a library update where available. Also exercise the
+  application and tests on the target JDK because static analysis alone is
+  incomplete.
+before_after: |
+  Before: investigate an encapsulation failure only by guessing which library
+  or package uses an internal API.
+  After: record jdeps findings, identify the owning code or dependency, then
+  verify reflective and runtime behavior separately.
+pitfalls:
+  - >-
+    A clean jdeps report does not prove the application avoids reflective
+    access to internal APIs.
+  - >-
+    Do not treat every reported internal API as removed; verify the exact API,
+    target JDK behavior, and supported replacement.
+sources:
+  - https://docs.oracle.com/en/java/javase/17/migrate/preparing-migration.html
+  - https://docs.oracle.com/en/java/javase/17/docs/specs/man/jdeps.html

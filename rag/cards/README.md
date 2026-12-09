@@ -4,11 +4,11 @@ Store one independently reviewed migration rule per YAML file named
 `rc-NNN.yaml`. Use `_template.yaml` for every new card. Keep a rule card atomic
 so its symptom, cause, fix, example, pitfalls, and sources stay together.
 
-Cards `rc-002` through `rc-006` were added from the official Java and Maven
-sources linked in each card. Their advice is intentionally conditional: verify
-the project's actual packages, POM, toolchains, plugin versions, and runtime
-before applying a change. The cards do not prescribe unverified dependency
-coordinates or a universal Surefire version threshold.
+Cards `rc-002` through `rc-011` use the official Java and Maven sources linked
+in each card. Their advice is intentionally conditional: verify the project's
+actual packages, POM, toolchains, plugin versions, and runtime before applying
+a change. The cards do not prescribe unverified dependency coordinates or a
+universal Surefire version threshold.
 
 Before a card is used by the retrieval index, verify each technical claim and
 source URL against an authoritative document. `UNVERIFIED` text is a research
@@ -24,3 +24,8 @@ actually checked; do not infer an artifact version from another card.
 - `rc-004`: obsolete `--illegal-access` launcher option in JDK 17.
 - `rc-005`: explicit Java target with Maven Compiler Plugin `release`.
 - `rc-006`: verify and record the JVM used by Surefire tests.
+- `rc-007`: Nashorn JavaScript engine and `jjs` removal in JDK 15.
+- `rc-008`: Pack200 tools and APIs removed in JDK 14.
+- `rc-009`: CMS garbage collector removal in JDK 14.
+- `rc-010`: `jdeps` analysis for static references to internal JDK APIs.
+- `rc-011`: CLDR locale data becoming the default in JDK 9.
