@@ -82,6 +82,8 @@ def test_candidate_timeout_records_duration_and_error(monkeypatch) -> None:
     monkeypatch.setattr("screening.screen._pom_count", lambda _: 1)
 
     def fake_command(command, **kwargs):
+        if command[-2:] == ["rev-parse", "HEAD"]:
+            return CommandResult(0, "abc123\n", 0.01)
         if command[0] == "git":
             return CommandResult(0, "", 0.01)
         raise CommandTimeoutError("Maven timeout", seconds=300.0, output="partial output")
@@ -106,6 +108,8 @@ def test_candidate_records_only_mocked_maven_outcome(monkeypatch) -> None:
     monkeypatch.setattr("screening.screen._pom_count", lambda _: 1)
 
     def fake_command(command, **kwargs):
+        if command[-2:] == ["rev-parse", "HEAD"]:
+            return CommandResult(0, "abc123\n", 0.01)
         if "test" in command:
             return CommandResult(
                 0,
