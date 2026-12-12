@@ -1,0 +1,29 @@
+id: rc-023
+title: Recheck garbage collection behavior after JDK 9 made G1 the default
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [garbage-collection, g1, runtime-performance]
+symptoms:
+  - >-
+    Pause times, throughput, or memory use change after migrating an
+    application that relied on JDK 8's default garbage collector.
+cause: >-
+  JDK 8 used Parallel GC by default, while G1 GC is the default in JDK 9 and
+  later. The collectors have different behavior and tuning characteristics.
+fix: >-
+  Confirm which collector the target runtime selects and measure the
+  application under representative workloads. Tune or explicitly select a
+  supported collector only when measurements and service objectives justify it.
+before_after: |
+  Before: assume the JDK 8 collector and its performance profile remain the
+  default after upgrading.
+  After: record the target collector and compare pause time, throughput, and
+  memory use using representative workloads.
+pitfalls:
+  - >-
+    Do not assume G1 is slower or faster for a particular application based
+    only on its default status; measure the actual workload.
+sources:
+  - https://docs.oracle.com/en/java/javase/17/migrate/migrating-jdk-8-later-jdk-releases.html
+  - https://docs.oracle.com/en/java/javase/17/gctuning/ergonomics.html

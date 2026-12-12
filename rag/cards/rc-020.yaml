@@ -1,0 +1,25 @@
+id: rc-020
+title: Replace the underscore-only identifier before compiling on JDK 9+
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [source-compatibility, compiler, underscore]
+symptoms:
+  - >-
+    Source that declares a variable, method, or other identifier named only _
+    fails to compile with a JDK 9 or later compiler.
+cause: >-
+  JDK 9 made the single underscore a keyword. Oracle documents that JDK 8
+  emitted a warning for it and JDK 9 and later report an error.
+fix: >-
+  Search Java source for underscore-only identifiers and rename each one to a
+  meaningful identifier. Compile and test the project with the target JDK.
+before_after: |
+  Before: Object _ = new Object();
+  After: Object value = new Object();
+pitfalls:
+  - >-
+    This rule concerns an identifier consisting of exactly one underscore;
+    underscores inside longer identifiers are not covered by this change.
+sources:
+  - https://docs.oracle.com/en/java/javase/17/migrate/preparing-migration.html

@@ -1,0 +1,30 @@
+id: rc-012
+title: Update code that parses Java version strings
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [version-string, runtime, compatibility]
+symptoms:
+  - >-
+    A script or application that parses java.version using the JDK 8 format
+    may misidentify the feature or update version on JDK 9 and later.
+cause: >-
+  JDK 9 introduced a new version-string scheme, and JDK 10 adjusted it for the
+  time-based release model. JDK 11 and later retain the JDK 10 format.
+fix: >-
+  Search for string splitting, regular expressions, or numeric comparisons
+  against java.version. Use Runtime.version() for Java code that needs to
+  parse, validate, or compare the current runtime version; update external
+  tooling to understand the documented version format.
+before_after: |
+  Before: infer the Java feature release by splitting java.version on a dot
+  and assuming the first value is always 1.
+  After: use Runtime.version() or a parser that follows the documented scheme.
+pitfalls:
+  - >-
+    Do not assume every version string contains the same number of components;
+    update tests for the JDKs the project supports.
+sources:
+  - https://docs.oracle.com/en/java/javase/17/migrate/migrating-jdk-8-later-jdk-releases.html
+  - https://openjdk.org/jeps/223
+  - https://openjdk.org/jeps/322

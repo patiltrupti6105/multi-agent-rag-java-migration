@@ -1,0 +1,30 @@
+id: rc-018
+title: Replace removed Java deployment technologies in JDK 11+
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [deployment, java-web-start, applets, runtime]
+symptoms:
+  - >-
+    A launch or packaging workflow depends on Java deployment technology
+    such as the Java browser plug-in or Java Web Start tooling removed from
+    JDK 11 and later.
+cause: >-
+  Oracle's migration guide states that Java deployment technologies were
+  deprecated in JDK 9 and removed in JDK 11.
+fix: >-
+  Identify the exact deployment workflow and its required runtime behavior.
+  Migrate to a supported installer or native packaging process, or use jlink
+  to package a dedicated runtime where appropriate. Validate updates, launch,
+  and platform-specific behavior with the target distribution.
+before_after: |
+  Before: rely on a JDK-bundled deployment tool or browser plug-in.
+  After: use a supported application installer or an explicitly packaged
+  runtime and launch mechanism.
+pitfalls:
+  - >-
+    Do not assume a replacement deployment mechanism preserves the same update,
+    signing, sandbox, or browser-integration behavior.
+sources:
+  - https://docs.oracle.com/en/java/javase/17/migrate/migrating-jdk-8-later-jdk-releases.html
+  - https://docs.oracle.com/en/java/javase/17/migrate/removed-tools-and-components.html

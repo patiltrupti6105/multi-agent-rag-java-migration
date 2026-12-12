@@ -1,0 +1,33 @@
+id: rc-014
+title: Avoid assumptions about JDK 9 and later class loader implementations
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [classloader, modules, runtime]
+symptoms:
+  - >-
+    Code that casts the application class loader to URLClassLoader may throw
+    ClassCastException on JDK 9 and later.
+  - >-
+    A custom class loader with a null parent may fail to find platform classes
+    that were visible through the JDK 8 bootstrap loader.
+cause: >-
+  Oracle's migration guide states that the application class loader is no
+  longer a URLClassLoader and that the platform class loader replaced the
+  extension class loader in JDK 9.
+fix: >-
+  Remove casts to implementation-specific class loader types. Use supported
+  ClassLoader APIs for the required operation, and use
+  ClassLoader.getPlatformClassLoader() as the parent when the custom loader
+  must see platform classes.
+before_after: |
+  Before: (URLClassLoader) ClassLoader.getSystemClassLoader()
+  After: use the documented ClassLoader API needed by the application without
+  relying on the concrete loader implementation.
+pitfalls:
+  - >-
+    A class being visible through the platform loader does not mean that the
+    platform loader defined it; avoid relying on defining-loader identity.
+sources:
+  - https://docs.oracle.com/en/java/javase/17/migrate/migrating-jdk-8-later-jdk-releases.html
+  - https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/ClassLoader.html

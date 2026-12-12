@@ -1,0 +1,28 @@
+id: rc-021
+title: Review nested negated character classes in regular expressions
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [regular-expressions, behavior-change, compatibility]
+symptoms:
+  - >-
+    A regular expression using negation together with nested character classes
+    or intersection matches different input on JDK 9 and later than on JDK 8.
+cause: >-
+  JDK 9 changed how negation is applied to nested character classes in
+  java.util.regex.Pattern. Oracle documents that the operator precedence and
+  matching behavior differs from JDK 8 and earlier.
+fix: >-
+  Find patterns that combine a leading negation operator, nested character
+  classes, and intersection. Add tests for representative accepted and
+  rejected strings, then adjust the pattern to express the intended set.
+before_after: |
+  Before: rely on JDK 8's interpretation of a nested negated character class.
+  After: test and document the intended characters, then use a pattern whose
+  JDK 9+ interpretation matches that intent.
+pitfalls:
+  - >-
+    Do not rewrite every regular expression; focus on patterns with nested
+    classes and negation/intersection, then verify the actual behavior.
+sources:
+  - https://docs.oracle.com/en/java/javase/17/migrate/migrating-jdk-8-later-jdk-releases.html

@@ -6,28 +6,27 @@ applies:
   tags: [jaxb, java-ee-removal]
 symptoms:
   - >-
-    Code that references JAXB classes does not compile under JDK 11 without
-    build changes; exact Maven diagnostic wording is project-specific.
-  - >-
-    UNVERIFIED: collect the exact compiler or runtime error from a practice
-    project before adding error-string retrieval examples.
+    Code that references JAXB classes may no longer compile on JDK 11 or later
+    when the project does not separately provide those APIs. Runtime behavior
+    depends on the application's packaging and class-loading configuration.
 cause: >-
-  Oracle's JDK migration guide states that the Java EE and CORBA modules,
-  including java.xml.bind (JAXB), were removed in JDK 11. It also states that
-  code referencing those classes will not compile without build changes, and
-  class-path applications can fail at runtime when deployment is unchanged.
+  JEP 320 removed the Java EE and CORBA modules from Java SE and the JDK in
+  JDK 11, including java.xml.bind (JAXB). Oracle's migration guide describes
+  the compatibility impact when code still references these classes.
 fix: >-
-  Oracle's guide says JAXB can be downloaded from Maven. The artifact names,
-  namespace, versions, and runtime dependency needed for a particular project
-  remain UNVERIFIED and must be checked against authoritative project
-  documentation before proposing a concrete dependency change.
+  Inspect the JAXB imports to establish whether the project uses the javax or
+  jakarta namespace and check the project's required API and runtime behavior.
+  Oracle's migration guide states that JAXB APIs can be deployed as JAR files
+  on the class path or module path. Select and test compatible dependencies
+  for the actual project; this card does not prescribe artifact versions.
 before_after: |
-  UNVERIFIED: add a before/after dependency example only after selecting and
-  verifying the exact JAXB API/runtime coordinates and reproducing the fix.
+  Before: the project expects the target JDK to supply JAXB classes.
+  After: the build and runtime explicitly provide the JAXB API compatible with
+  the project's namespace and module/class-path setup.
 pitfalls:
   - >-
-    Do not apply a dependency/version recipe until the project's JAXB package
-    namespace and compatible API/runtime versions have been checked.
+    Do not copy dependency coordinates or versions from another project
+    without checking the namespace and compatibility requirements here.
 sources:
   - https://docs.oracle.com/en/java/javase/11/migrate/index.html
   - https://openjdk.org/jeps/320

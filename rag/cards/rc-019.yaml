@@ -1,0 +1,30 @@
+id: rc-019
+title: Remove launch-time JRE version selection options
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [launcher, deployment, jre-version]
+symptoms:
+  - >-
+    A Java launch command fails when it includes the legacy -version: option.
+  - >-
+    The JRE-Version JAR manifest entry emits a warning and does not select a
+    different JRE on JDK 9 and later.
+cause: >-
+  JDK 9 removed launch-time selection of a JRE version different from the JRE
+  being used to start the application.
+fix: >-
+  Remove the -version: launcher argument and stop relying on the JRE-Version
+  manifest entry to choose a runtime. Select or provision the required runtime
+  through the installer, operating-system packaging, or an explicitly managed
+  runtime image.
+before_after: |
+  Before: java -version:1.8+ -jar application.jar
+  After: launch with the runtime selected by the deployment configuration.
+pitfalls:
+  - >-
+    A manifest entry may only produce a warning rather than stopping launch;
+    verify which runtime actually starts the application.
+sources:
+  - https://docs.oracle.com/en/java/javase/17/migrate/migrating-jdk-8-later-jdk-releases.html
+  - https://openjdk.org/jeps/231

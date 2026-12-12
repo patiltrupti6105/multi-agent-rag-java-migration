@@ -1,0 +1,28 @@
+id: rc-016
+title: Move extensions out of the removed JDK extension mechanism
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [extension-mechanism, classpath, launcher]
+symptoms:
+  - >-
+    The java launcher or javac exits because JAVA_HOME/lib/ext exists or the
+    java.ext.dirs property is set on JDK 9 and later.
+cause: >-
+  JDK 8 and earlier could discover extension JARs through the extension
+  mechanism without naming them on the class path. JDK 9 removed this mechanism.
+fix: >-
+  Remove the obsolete ext directory and java.ext.dirs setting. Put required
+  JARs on the application's explicit class path or module path, based on the
+  project's module configuration.
+before_after: |
+  Before: place a dependency in JAVA_HOME/lib/ext or configure java.ext.dirs.
+  After: declare and load that dependency through the application's class path
+  or module path.
+pitfalls:
+  - >-
+    JDK 9 and 10 have the documented startup failure for these settings; test
+    the target JDK and remove stale environment or service configuration too.
+sources:
+  - https://docs.oracle.com/en/java/javase/17/migrate/migrating-jdk-8-later-jdk-releases.html
+  - https://openjdk.org/jeps/220
