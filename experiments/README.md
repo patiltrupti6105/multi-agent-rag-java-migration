@@ -34,16 +34,20 @@ stable ID from the configuration so the same configuration resumes after an
 interruption. Supply a new explicit ID to begin a separate experiment with the
 same settings.
 
-Selecting A2 or A3 requires an injected real retriever. The CLI accepts a
-Python factory or object reference:
+Selecting A2 or A3 uses the built-in `ChromaRetriever` by default. Build the
+local knowledge base first; the runner checks that Chroma, the index, and the
+local Hugging Face model are available before creating experiment output. The
+model downloads from the Hugging Face Hub on first use and is then cached. The CLI
+also accepts an optional Python factory or object reference for a custom
+backend:
 
 ```powershell
 python -m experiments.runner --config .\experiments\experiment.json --retriever your_package.retrievers:create_retriever
 ```
 
-This repository currently defines the Retriever interface but does not include
-a connected production retriever. The CLI option must point to the team's real
-backend before A2/A3 experiment runs are valid.
+The built-in adapter maps Chroma result IDs, source provenance, text, and
+cosine similarity scores to `src.rag.retriever.KnowledgeItem`. Custom
+retrievers must implement the same interface.
 
 The API can also be used with local paths directly:
 

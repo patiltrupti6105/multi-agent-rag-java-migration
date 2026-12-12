@@ -1,149 +1,120 @@
 # AI-Driven Legacy Application Modernization Using Multi-Agent RAG
 
-A five-day student project to compare three approaches for modernizing legacy
-Java Maven projects from Java 8 to Java 17. The experiment uses the same
-project scanning, context, edit, validation, and logging foundations across
-all approaches so the comparisons stay understandable and reproducible.
+This project compares three approaches for migrating legacy Java Maven
+projects from Java 8 to Java 17. All approaches use the same isolated workspace,
+project scanning, context preparation, safe file editing, Maven validation, and
+experiment logging foundations.
 
-## Architecture and approaches
+## Approaches
 
-- **A1 — LLM-only:** one migration role proposes file changes. Validation
-  errors can be fed back for a bounded repair loop.
-- **A2 — Single-agent RAG:** A1 plus retrieval of relevant Java migration notes
-  before the first attempt and after failed attempts.
-- **A3 — Multi-agent RAG:** retrieval plus separate analysis, planning,
-  migration, and failure diagnosis roles. Validation remains deterministic.
+- **A1 — LLM-only:** Gemini proposes edits; failed validation can trigger a
+  bounded repair loop.
+- **A2 — Single-agent RAG:** A1's workflow with verified migration guidance
+  retrieved before migration and again after validation failures.
+- **A3 — Multi-agent RAG:** a LangGraph workflow with Analyzer, Retrieval,
+  Planner, Migrator, Validator, and Diagnoser stages. Validation remains
+  deterministic and uses the same Maven and test-integrity checks.
 
-The intended shared flow is: scan a project, prepare context, optionally
-retrieve guidance, propose edits, validate with Maven and tests, then record
-the attempt. The existing `src/` subpackages are retained for these later
-pieces. Day 1 provides only shared data models, typed contracts, and local fake
-implementations; no migration is performed yet.
+The shared experiment runner calls each approach through one controller and
+writes recoverable raw records, normalized CSV results, and per-approach
+summaries. A2 and A3 use the built-in Chroma retriever by default; callers may
+still inject a custom implementation of `src.rag.retriever.Retriever`.
 
-## Repository layout
+## Setup
 
-```text
-src/
-  schemas.py       Shared Pydantic edit models
-  contracts.py     Typed contracts and predictable local fakes
-  agents/          Reserved for later orchestration work
-  migration/       Reserved for the shared migration workflow
-  rag/             Reserved for retrieval work
-  scanner/         Reserved for project scanning
-  utils/           Reserved for shared utilities
-  validator/       Reserved for validation work
-  llm/             Gemini client
-screening/         MigrationBench candidate screening workflow
-rag/cards/         Verified rule cards and the shared card template
-paper/             Draft sections and reference tracker
-scripts/           Optional live provider checks
-data/
-  projects/        Placeholder for practice Java projects
-  knowledge_base/  Placeholder for migration notes
-experiments/       Experiment plans and analysis
-results/           Generated results (ignored by Git)
-tests/             Offline pytest tests
-```
-
-## Setup on Windows
-
-Use Python 3.11 or newer. From the repository root in PowerShell:
+Use Python 3.11 or newer. In PowerShell from the repository root:
 
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
+Copy-Item .env.example .env  # only when .env does not already exist
 ```
 
-If PowerShell blocks activation, run `.\.venv\Scripts\python.exe` directly
-for the commands below.
+Set `GOOGLE_API_KEY` and select the team's Gemini model in the ignored `.env`
+file for migration-agent text generation. Knowledge-base embeddings are
+computed locally with the configured Hugging Face model; the first build needs
+Hugging Face Hub access to download model weights, which are then cached.
+Gemini logs are written under the ignored `results/llm_logs/` directory; the
+key is not written to experiment metadata.
 
-## Environment variables
+## Build and query the knowledge base
 
-Copy the template if you want a local environment file:
+After the verified rule cards and official source manifest are ready, build the
+local Chroma index and try a query:
 
 ```powershell
-Copy-Item .env.example .env
+python -m scripts.build_knowledge_base
+python -m scripts.search_knowledge_base "JAXB classes missing on Java 17"
 ```
 
-Set `GOOGLE_API_KEY` and the model selected by the team in the ignored `.env`
-file or shell environment. Never commit a real key. LangChain's Gemini
-integration reads `GOOGLE_API_KEY`; the checked-in sample leaves both values
-empty rather than choosing a model on the team's behalf. Prompt/response logs
-are written under the ignored `results/llm_logs/` directory.
+Building fetches the official pages in `rag/documents/sources.yaml` and embeds
+their text locally with `BAAI/bge-small-en-v1.5`. The generated database is
+stored under `data/knowledge_base/chroma/` and is excluded from Git. A2/A3 fail
+fast with setup guidance if that database, Chroma, the Sentence Transformers
+package, or the model files are unavailable.
 
-## Tests
+## Run a comparative experiment
 
-Run the offline test suite from the repository root:
+Create a JSON configuration based on
+[`experiments/experiment.example.json`](experiments/experiment.example.json)
+and a project manifest with local checkouts:
+
+```csv
+project_id,path,repository_url,commit
+legacy-app,../checkouts/legacy-app,https://github.com/example/legacy-app,0123456789abcdef
+```
+
+Then run all three approaches with the built-in Chroma retriever:
+
+```powershell
+python -m experiments.runner --config .\experiments\experiment.json
+```
+
+For a compatible custom backend, pass
+`--retriever your_package.retrievers:create_retriever`. Project paths resolve
+relative to the manifest. The runner does not clone or modify source checkouts;
+each approach creates its own isolated workspace. Use a new `experiment_id`
+for a fresh set of repetitions. Reusing the same ID and configuration resumes
+completed or interrupted work without replacing raw records.
+
+Each run writes `experiment.json`, `raw_results.jsonl`,
+`normalized_results.csv`, `summary_by_approach.csv`, and `checkpoint.json` under
+`results/<experiment_id>/`. The summary is descriptive and does not perform
+statistical significance tests.
+
+## Repository map
+
+- `src/llm/`: structured Gemini client with retry and token-usage logging.
+- `src/migration/`: shared A1/A2 migration loop, context, and safe edit logic.
+- `src/approaches/` and `src/agents/`: A2/A3 entry points and LangGraph stages.
+- `src/rag/`: Chroma build/search implementation and retriever adapter.
+- `src/scanner/`, `src/validator/`, `src/workspace.py`: scan, Maven/test
+  validation, and isolated project copies.
+- `experiments/`: common A1/A2/A3 runner and configuration.
+- `screening/`, `data/`: MigrationBench candidate screening and dataset audits.
+- `rag/cards/`, `rag/documents/`: reviewed guidance cards and official source
+  manifest.
+- `paper/`: Markdown paper sections and reference audit.
+
+## Current implementation notes
+
+The A1/A2/A3 application code and shared experiment controller are implemented.
+The runner now connects A2/A3 to the local Chroma backend automatically while
+preserving custom retriever injection. Actual comparative results still require
+a built knowledge base, network access to Gemini and source pages, and finalized
+local project checkouts. See `experiments/README.md` and
+`data/knowledge_base/README.md` for the operational details.
+
+The offline tests use mocked Gemini responses and local helpers. Run them with:
 
 ```powershell
 python -m pytest
 ```
 
-The pytest tests use mocked Gemini responses and local screening helpers; they
-need no API key, Java project, or internet connection. To make an optional live
-Gemini request after configuring `.env`, run:
+The optional live provider smoke test is:
 
 ```powershell
 python -m scripts.gemini_smoke
 ```
-
-This smoke test makes a real provider request. It is not part of pytest.
-
-## Day 1 status
-
-- Preserved the existing package folders, data placeholders, experiment
-  placeholder, and result placeholder.
-- Added `src/schemas.py` with the simplified `FileChange` and `EditSet`
-  contract (`changes` and `summary` only).
-- Added `src/contracts.py` with typed, deterministic sample functions for all
-  three contributors. These fakes do not touch project files, execute Maven,
-  call Git, query a vector store, or contact an LLM.
-- Added offline schema and contract tests and pytest root-import configuration.
-- Added Person A's MigrationBench screening script and an empty
-  `repos_candidates.csv` header. Candidate rows and screening outcomes remain
-  absent until the team supplies the published dataset and runs screening.
-- Added Person B's YAML card template, one source-checked JAXB card with
-  unverified implementation details clearly marked, and a Markdown paper
-  section structure with Related Work reference tracking. No venue was
-  selected, so no venue-specific Overleaf template was copied.
-- Added Person C's LangChain Gemini wrapper using the selected `LLM_MODEL`,
-  environment-only `GOOGLE_API_KEY`, validated `EditSet` output, token usage,
-  prompt/response JSONL logging, retries, mocked tests, and an optional live
-  smoke test.
-- No retrieval, ChromaDB, LangGraph agents, Java migration loop, or full CLI was
-  implemented.
-
-## Pending decisions and next steps
-
-- Supply a reviewed subset from MigrationBench and run candidate screening
-  with local JDK 17 and Maven; then record manual service-dependency review and
-  practice/final splits from evidence.
-- Select the Gemini model in `.env` before running the optional live smoke
-  test. Verify current project-level quota and billing arrangements first.
-- Select a paper venue before producing an Overleaf project or venue-formatted
-  manuscript.
-- On Day 2, agree on the scan result shape, scratch workspace behavior, Maven
-  result shape, and scoring gates before implementing those real components.
-- Then implement and test project copying, Maven execution, Java 17 scoring,
-  and result logging; keep the three approaches on the shared pipeline.
-- Later days can add the context builder and safe edit applier, then retrieval
-  for A2, then the staged A3 workflow and finally the CLI and experiment runner.
-- Pin dependency versions in a lock file after the implementation dependencies
-  and Python environment are agreed by the team.
-
-## MigrationBench screening
-
-The candidate dataset is not copied into this repository. Download the actual
-`test.csv` file from the selected dataset, review a shortlist, then run:
-
-```powershell
-python -m screening.screen --input .\data\migrationbench_candidates.csv --output .\repos_candidates.csv
-```
-
-The script requires Git, JDK 17, and Maven and records compile status, test
-status, Maven duration, observed POM count, and any screening errors. See
-[`screening/README.md`](screening/README.md) for source columns and the local
-workflow. No candidate has been selected and no build result has been recorded
-yet.
