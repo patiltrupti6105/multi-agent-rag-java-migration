@@ -1,0 +1,30 @@
+id: rc-022
+title: Plan for the Security Manager deprecation in JDK 17
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [security-manager, deprecation, security]
+symptoms:
+  - >-
+    A JDK 17 build reports deprecation warnings for Security Manager APIs, or
+    the application relies on installing a Security Manager for sandboxing.
+cause: >-
+  JEP 411 deprecated the Security Manager and related APIs for removal in
+  JDK 17. Oracle states there is no replacement for the Security Manager.
+fix: >-
+  Identify whether the application or a dependency uses SecurityManager,
+  System.setSecurityManager, or policy files. Review JEP 411's discussion and
+  alternatives for the application's actual threat model; do not simply remove
+  a security boundary without a replacement design.
+before_after: |
+  Before: rely on Security Manager policy enforcement as the application's
+  only isolation boundary.
+  After: document the required security properties and evaluate suitable
+  process, container, or application-level controls for the deployment.
+pitfalls:
+  - >-
+    Deprecation in JDK 17 does not mean the API was already removed in JDK 17;
+    separate immediate build/runtime behavior from future migration planning.
+sources:
+  - https://openjdk.org/jeps/411
+  - https://docs.oracle.com/en/java/javase/17/migrate/migrating-jdk-8-later-jdk-releases.html

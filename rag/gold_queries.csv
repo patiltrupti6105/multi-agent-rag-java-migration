@@ -1,0 +1,21 @@
+query,expected_card_id
+Which Java EE web service and CORBA APIs were removed in JDK 11?,rc-002
+An old application uses JAX-WS or SAAJ from the JDK; what migration issue should I check?,rc-002
+Why does setAccessible fail with InaccessibleObjectException on Java 17?,rc-003
+How do I fix a library that reflectively accesses private JDK internals on JDK 17?,rc-003
+Does --illegal-access=permit still enable reflective access on Java 17?,rc-004
+What should replace the obsolete illegal-access JVM flag in Java 17?,rc-004
+How can Maven compile against Java 17 APIs and produce Java 17 bytecode?,rc-005
+Why should I configure maven.compiler.release instead of only source and target?,rc-005
+How can I confirm which JDK Maven Surefire uses to run tests?,rc-006
+Maven compiles with one JDK but tests run under another; what should I inspect?,rc-006
+Why is the Nashorn JavaScript engine missing on JDK 17?,rc-007
+What happened to Nashorn and the jjs command after Java 11?,rc-007
+Why are pack200 and unpack200 commands unavailable on newer Java versions?,rc-008
+Which JDK removed java.util.jar.Pack200 and what should migration check?,rc-008
+Why does the CMS garbage collector option fail on JDK 17?,rc-009
+What happened to Concurrent Mark Sweep and its JVM flags after Java 8?,rc-009
+How do I find static references to internal JDK APIs before migrating to Java 17?,rc-010
+Which jdeps option identifies dependencies on internal JDK APIs?,rc-010
+Why did date or number formatting change when moving from JDK 8 to JDK 17?,rc-011
+How can I handle locale-sensitive output differences after upgrading from Java 8?,rc-011
