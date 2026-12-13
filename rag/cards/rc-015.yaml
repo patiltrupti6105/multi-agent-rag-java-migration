@@ -1,0 +1,32 @@
+id: rc-015
+title: Stop locating JDK classes through rt.jar or tools.jar
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [rt-jar, tools-jar, runtime-image, resources]
+symptoms:
+  - >-
+    A tool or script that opens JAVA_HOME/lib/rt.jar or tools.jar cannot find
+    those files in JDK 9 and later.
+  - >-
+    Code that assumes a system resource URL starts with jar:file may fail when
+    the resource is supplied from a modular runtime image.
+cause: >-
+  JDK 9 modular runtime images no longer store platform classes in rt.jar or
+  tools.jar. Oracle documents that ClassLoader.getSystemResource may return a
+  jrt URL instead of a JAR URL.
+fix: >-
+  Remove tooling that directly enumerates runtime image JAR files. Use the
+  supported JDK tools or APIs for the required class/resource operation and
+  handle the documented jrt URL scheme where resource URLs are inspected.
+before_after: |
+  Before: enumerate JAVA_HOME/lib/rt.jar to locate Java platform classes.
+  After: use supported class/resource APIs and do not depend on JDK image
+  implementation files.
+pitfalls:
+  - >-
+    Do not parse jrt URLs as file paths or assume runtime image layout is a
+    public archive format.
+sources:
+  - https://docs.oracle.com/en/java/javase/17/migrate/migrating-jdk-8-later-jdk-releases.html
+  - https://openjdk.org/jeps/220

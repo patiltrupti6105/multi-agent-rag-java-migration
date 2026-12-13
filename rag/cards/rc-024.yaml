@@ -1,0 +1,34 @@
+id: rc-024
+title: Remove obsolete garbage collector combinations and flags
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [garbage-collection, jvm-options, cms]
+symptoms:
+  - >-
+    The JVM fails to start with legacy collector combinations such as
+    DefNew+CMS, ParNew+SerialOld, or Incremental CMS on JDK 9 and later.
+  - >-
+    Startup scripts contain removed CMS incremental-mode flags or the
+    ineffective -XX:+UseParNewGC option.
+cause: >-
+  JDK 9 removed several garbage collector combinations and CMS foreground
+  options. The -XX:+UseParNewGC option no longer has an effect; CMS itself was
+  removed in JDK 14 and is covered separately by rc-009.
+fix: >-
+  Inspect JVM arguments in scripts, service settings, containers, and Maven
+  configuration. Remove flags documented as removed, then choose a supported
+  collector and validate the runtime under representative workloads.
+before_after: |
+  Before: copy a JDK 8 collector combination and its legacy options into the
+  target JDK startup command.
+  After: use a collector and flags supported by the selected JDK, then measure
+  application behavior.
+pitfalls:
+  - >-
+    Do not remove all GC tuning flags blindly; confirm each flag's purpose and
+    support status for the exact target JDK.
+sources:
+  - https://docs.oracle.com/en/java/javase/17/migrate/migrating-jdk-8-later-jdk-releases.html
+  - https://openjdk.org/jeps/214
+  - https://openjdk.org/jeps/363

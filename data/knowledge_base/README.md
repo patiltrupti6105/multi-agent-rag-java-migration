@@ -3,14 +3,16 @@
 `rag/cards/` contains compact migration rules. `rag/documents/sources.yaml`
 lists official source pages. The builder fetches those pages, extracts readable
 paragraphs and headings, splits long sections into overlapping chunks, and
-indexes those chunks alongside verified cards. Gemini creates embeddings for
-both kinds of text; Chroma stores the text, vectors, and metadata.
+indexes those chunks alongside verified cards. The local Hugging Face model
+`BAAI/bge-small-en-v1.5` creates embeddings for both kinds of text; Chroma
+stores the text, vectors, and metadata.
 
 The downloaded pages are read during each build and are not saved as raw files
 in Git. Chroma's generated local database is stored under
 `data/knowledge_base/chroma/` and must not be committed. `rc-001` is still
-skipped because it contains `UNVERIFIED` notes. A working Gemini API key in the
-ignored `.env` file and internet access are required to fetch and embed sources.
+skipped because it contains `UNVERIFIED` notes. Internet access is needed to
+fetch the official pages and download the Hugging Face model on first use.
+Embedding itself runs locally and does not use the Gemini API key.
 
 ## Build and search
 
@@ -21,10 +23,13 @@ python -m pip install -r requirements.txt
 Copy-Item .env.example .env  # only if .env does not already exist
 ```
 
-Put your Gemini key in `.env` on the `GOOGLE_API_KEY=` line. The key is used
-only for embedding requests and is not printed or stored in Chroma. Building
-fetches the official pages in the manifest and sends their extracted text to
-Gemini for embeddings. Then create/update the local index and search it:
+Set the `HF_EMBEDDING_MODEL`, `HF_EMBEDDING_REVISION`, and
+`HF_EMBEDDING_DEVICE` values in `.env` if the defaults should change. The
+default is `BAAI/bge-small-en-v1.5` on CPU. The first build downloads model
+weights from Hugging Face; subsequent runs use the local model cache. Building
+fetches official pages and calculates embeddings locally. `GOOGLE_API_KEY` is
+still used by Gemini migration agents, but is not needed to build or query the
+knowledge base. Then create/update the local index and search it:
 
 ```powershell
 python -m scripts.build_knowledge_base
@@ -33,11 +38,15 @@ python -m scripts.search_knowledge_base "JAXB classes missing on Java 17"
 
 The builder uses stable card IDs and content-based document IDs. It replaces
 old official-document chunks when rebuilding, so a changed webpage does not
-leave stale copies behind. Document sections are split at roughly 450 words
-with 60 words of overlap. `GEMINI_EMBEDDING_MODEL` defaults to
-`gemini-embedding-001`; use a new database directory if you later change the
-embedding model. Search results show retrieved text, its section, and source
-URL.
+leave stale copies behind. Document sections are split with the configured
+model tokenizer into chunks of at most 400 tokens with 50-token overlap. The
+model produces 384-dimensional normalized vectors, and Chroma uses cosine
+distance. The query path adds BGE's retrieval instruction; document text is
+not prefixed. The collection records the provider, model, resolved Hub commit
+when available, and vector dimension. For repeatable rebuilds, set
+`HF_EMBEDDING_REVISION` to a model commit SHA. Never mix vectors from different models or revisions;
+use a new `CHROMA_DB_DIR` and rebuild the full index when changing them.
+Search results show retrieved text, its section, and source URL.
 
 ## Sources and ingest
 
@@ -49,9 +58,9 @@ URL.
 2. Keep stable source IDs, canonical URLs, titles, topic tags, JDK ranges, and
    verification dates in `rag/documents/sources.yaml`.
 3. The current HTML reader preserves headings and readable paragraphs/list
-   items, then makes heading-labelled chunks of about 450 words with 60 words
-   of overlap. Keep code examples with the section that explains them. Keep
-   each short verified YAML card atomic.
+   items, then makes heading-labelled chunks of up to 400 BGE tokenizer tokens
+   with 50 tokens of overlap. Keep code examples with the section that explains
+   them. Keep each short verified YAML card atomic.
 4. Exclude draft or `UNVERIFIED` claims from retrieval. A source update or
    content hash change triggers review and re-indexing of affected chunks.
 
@@ -81,10 +90,10 @@ homogeneous array types; omit unknown optional fields rather than storing
 | `chunker_version` | string | Makes chunking changes auditable |
 
 Use a deterministic Chroma ID derived from `source_id`, `locator`,
-`chunk_index`, and `content_sha256`. Keep embedding configuration in a separate
-collection manifest: provider, model, task type, vector dimension, and build
-timestamp. Do not mix vectors from different models or dimensions in one
-collection; rebuild the collection when embedding spaces change.
+`chunk_index`, and `content_sha256`. Chroma collection metadata records provider,
+model, resolved revision, vector dimension, and distance metric. Do not mix
+vectors from different models, revisions, or dimensions in one collection;
+rebuild the collection when embedding spaces change.
 
 Example Chroma record (the ID is separate from flat metadata):
 
@@ -107,18 +116,18 @@ Example Chroma record (the ID is separate from flat metadata):
     "claim_status": "verified",
     "verified_on": "2026-12-04",
     "content_sha256": "<content-sha256>",
-    "chunker_version": "heading-700-overlap-80-v1"
+    "chunker_version": "bge-wordpiece-400-overlap-50-v1"
   }
 }
 ```
 
 ## Embeddings and storage
 
-- Prototype with Google's stable `gemini-embedding-001` text embedding model.
-  Embed source chunks as `RETRIEVAL_DOCUMENT` and user/error queries as
-  `RETRIEVAL_QUERY`. Keep the model and dimension identical for document and
-  query vectors. The model has a 2,048-token input limit and supports 128–3,072
-  output dimensions; the final dimension remains a team decision to measure.
+- Use `BAAI/bge-small-en-v1.5` through Sentence Transformers for local English
+  text retrieval. It produces normalized 384-dimensional vectors. BGE recommends
+  a retrieval instruction for short queries and no instruction for passages.
+  The model supports up to 512 tokens, so the chunker caps document text at 400
+  tokens to leave room for special tokens and metadata labels.
 - Use Chroma's local `PersistentClient` at
   `data/knowledge_base/chroma/` for the initial single-machine prototype.
   Only the source manifest and reviewed source material belong in Git; the
@@ -138,6 +147,7 @@ until this evaluation is run.
 
 ## Primary implementation references
 
-- [Gemini embeddings](https://ai.google.dev/gemini-api/docs/embeddings)
+- [BGE small English v1.5 model card](https://huggingface.co/BAAI/bge-small-en-v1.5)
+- [Sentence Transformers retrieval usage](https://www.sbert.net/docs/sentence_transformer/usage/usage.html)
 - [Chroma adding data and metadata](https://docs.trychroma.com/docs/collections/add-data)
 - [Chroma clients and persistent storage](https://docs.trychroma.com/docs/run-chroma/clients)

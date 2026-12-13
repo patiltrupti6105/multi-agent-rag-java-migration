@@ -1,0 +1,30 @@
+id: rc-025
+title: Migrate legacy garbage collection logging options and parsers
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [garbage-collection, logging, jvm-options]
+symptoms:
+  - >-
+    A GC log parser or monitoring rule stops recognizing logs after a JDK 8
+    to 9+ migration, or JVM startup arguments use legacy PrintGC options.
+cause: >-
+  JDK 9 moved garbage collection logging to the unified JVM logging framework.
+  Oracle documents changes to log output and deprecation of -XX:+PrintGCDetails
+  and -XX:+PrintGC.
+fix: >-
+  Update GC logging arguments using the unified -Xlog syntax and revise
+  downstream parsers and alerts against actual target-JDK log samples. Preserve
+  the information needed for operations and compare the new output before
+  removing the old parser.
+before_after: |
+  Before: rely on legacy PrintGC/PrintGCDetails output and its old parser.
+  After: configure unified GC logging, for example with an appropriate -Xlog:gc
+  selection, and validate monitoring against the produced logs.
+pitfalls:
+  - >-
+    The example -Xlog:gc is not a complete production logging policy; select
+    tags, levels, rotation, and destinations for the deployment.
+sources:
+  - https://docs.oracle.com/en/java/javase/17/migrate/migrating-jdk-8-later-jdk-releases.html
+  - https://openjdk.org/jeps/271

@@ -18,10 +18,15 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CARD_DIR = PROJECT_ROOT / "rag" / "cards"
 DEFAULT_DOCUMENT_MANIFEST = PROJECT_ROOT / "rag" / "documents" / "sources.yaml"
 DEFAULT_DB_DIR = PROJECT_ROOT / "data" / "knowledge_base" / "chroma"
-DEFAULT_EMBEDDING_MODEL = "gemini-embedding-001"
+DEFAULT_EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
+DEFAULT_EMBEDDING_REVISION = "main"
+DEFAULT_EMBEDDING_DEVICE = "cpu"
+QUERY_INSTRUCTION = "Represent this sentence for searching relevant passages: "
 COLLECTION_NAME = "java-migration-guidance"
-DOCUMENT_CHUNK_WORDS = 450
-DOCUMENT_CHUNK_OVERLAP_WORDS = 60
+DOCUMENT_CHUNK_TOKENS = 400
+DOCUMENT_CHUNK_OVERLAP_TOKENS = 50
+EMBEDDING_BATCH_SIZE = 16
+_EMBEDDING_MODEL_CACHE: dict[tuple[str, str, str], tuple[Any, str]] = {}
 
 
 @dataclass(frozen=True)
@@ -193,29 +198,44 @@ def load_verified_cards(card_dir: Path = DEFAULT_CARD_DIR) -> tuple[list[Knowled
 def _split_document_sections(
     sections: list[tuple[str, list[str]]],
     *,
-    max_words: int = DOCUMENT_CHUNK_WORDS,
-    overlap_words: int = DOCUMENT_CHUNK_OVERLAP_WORDS,
+    tokenizer: Any | None = None,
+    max_tokens: int = DOCUMENT_CHUNK_TOKENS,
+    overlap_tokens: int = DOCUMENT_CHUNK_OVERLAP_TOKENS,
 ) -> list[tuple[str, str]]:
-    """Split extracted sections into overlapping, heading-labelled chunks."""
+    """Split sections into heading-labelled BGE WordPiece token chunks."""
+    if tokenizer is None:
+        model, _, _ = _get_embedding_model()
+        tokenizer = model.tokenizer
+    if max_tokens < 1 or overlap_tokens < 0 or overlap_tokens >= max_tokens:
+        raise ValueError("max_tokens must be positive and overlap_tokens must be smaller")
+
     chunks: list[tuple[str, str]] = []
     for heading, paragraphs in sections:
-        words = " ".join(paragraphs).split()
-        if not words:
+        text = " ".join(paragraphs).strip()
+        if not text:
             continue
+        token_ids = tokenizer.encode(text, add_special_tokens=False)
         start = 0
-        while start < len(words):
-            end = min(start + max_words, len(words))
-            chunks.append((heading, " ".join(words[start:end])))
-            if end == len(words):
+        while start < len(token_ids):
+            end = min(start + max_tokens, len(token_ids))
+            chunk_text = tokenizer.decode(token_ids[start:end], skip_special_tokens=True).strip()
+            if chunk_text:
+                chunks.append((heading, chunk_text))
+            if end == len(token_ids):
                 break
-            start = end - overlap_words
+            start = end - overlap_tokens
     return chunks
 
 
 def load_official_document_chunks(
     manifest_path: Path = DEFAULT_DOCUMENT_MANIFEST,
+    *,
+    tokenizer: Any | None = None,
 ) -> list[KnowledgeChunk]:
     """Fetch official source pages and turn their sections into Chroma chunks."""
+    if tokenizer is None:
+        model, _, _ = _get_embedding_model()
+        tokenizer = model.tokenizer
     with manifest_path.open("r", encoding="utf-8") as manifest_file:
         manifest = yaml.safe_load(manifest_file) or {}
     sources = manifest.get("sources") or []
@@ -241,7 +261,7 @@ def load_official_document_chunks(
         parser.feed(html)
         parser.close()
         parser._flush_block()
-        source_chunks = _split_document_sections(parser.sections)
+        source_chunks = _split_document_sections(parser.sections, tokenizer=tokenizer)
         if not source_chunks:
             raise RuntimeError(f"No readable sections were extracted from {source_url}.")
 
@@ -261,7 +281,7 @@ def load_official_document_chunks(
                 "claim_status": "verified",
                 "verified_on": str(source.get("verified_on", date.today().isoformat())),
                 "content_sha256": digest,
-                "chunker_version": "heading-450words-overlap-60-v1",
+                "chunker_version": "bge-wordpiece-400-overlap-50-v1",
             }
             for field in ("jdk_from", "jdk_to"):
                 if source.get(field) is not None:
@@ -272,49 +292,86 @@ def load_official_document_chunks(
     return chunks
 
 
-def _get_embedding_client() -> tuple[Any, str]:
-    """Create the Google Gen AI client without printing or logging its key."""
+def _get_embedding_model() -> tuple[Any, str, str]:
+    """Load a cached local Hugging Face model; no hosted inference API is used."""
     load_dotenv(PROJECT_ROOT / ".env", override=False)
-    api_key = os.getenv("GOOGLE_API_KEY", "").strip()
-    if not api_key:
-        raise RuntimeError(
-            "GOOGLE_API_KEY is missing. Add it to your local .env file; do not paste it into chat."
-        )
+    model_name = os.getenv("HF_EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL).strip()
+    revision = os.getenv("HF_EMBEDDING_REVISION", DEFAULT_EMBEDDING_REVISION).strip()
+    device = os.getenv("HF_EMBEDDING_DEVICE", DEFAULT_EMBEDDING_DEVICE).strip()
+    if not model_name or not revision or not device:
+        raise RuntimeError("HF_EMBEDDING_MODEL, HF_EMBEDDING_REVISION, and HF_EMBEDDING_DEVICE must be non-empty.")
+
+    cache_key = (model_name, revision, device)
+    if cache_key in _EMBEDDING_MODEL_CACHE:
+        model, resolved_revision = _EMBEDDING_MODEL_CACHE[cache_key]
+        return model, model_name, resolved_revision
     try:
-        from google import genai
+        from sentence_transformers import SentenceTransformer
     except ImportError as exc:
         raise RuntimeError(
-            "The Google Gen AI SDK is missing. Install project requirements first."
+            "Sentence Transformers is missing. Run 'python -m pip install -r requirements.txt'."
         ) from exc
-    model = os.getenv("GEMINI_EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL).strip()
-    return genai.Client(api_key=api_key), model or DEFAULT_EMBEDDING_MODEL
-
-
-def _embed_texts(client: Any, model: str, texts: list[str], task_type: str) -> list[list[float]]:
-    """Ask Gemini for one embedding per text using the matching retrieval task."""
-    from google.genai import types
-
-    response = client.models.embed_content(
-        model=model,
-        contents=texts,
-        config=types.EmbedContentConfig(task_type=task_type),
-    )
-    embeddings = getattr(response, "embeddings", None) or []
-    if len(embeddings) != len(texts):
+    try:
+        model = SentenceTransformer(model_name, revision=revision, device=device)
+    except Exception as exc:
         raise RuntimeError(
-            f"Gemini returned {len(embeddings)} embeddings for {len(texts)} texts."
+            f"Could not load Hugging Face embedding model {model_name!r} at revision {revision!r}. "
+            "Check Hugging Face Hub access or the local model cache."
+        ) from exc
+    resolved_revision = revision
+    try:
+        transformer = model[0]
+        config = transformer.auto_model.config
+        resolved_revision = (
+            getattr(config, "_commit_hash", None)
+            or getattr(model.tokenizer, "init_kwargs", {}).get("_commit_hash")
+            or revision
         )
-    vectors: list[list[float]] = []
-    for item in embeddings:
-        values = getattr(item, "values", None)
-        if not values:
-            raise RuntimeError("Gemini returned an empty embedding.")
-        vectors.append([float(value) for value in values])
+    except (AttributeError, IndexError, TypeError):
+        pass
+    _EMBEDDING_MODEL_CACHE[cache_key] = (model, str(resolved_revision))
+    return model, model_name, str(resolved_revision)
+
+
+def _embed_texts(model: Any, texts: list[str], task_type: str) -> list[list[float]]:
+    """Encode documents or queries locally and return normalized CPU vectors."""
+    if task_type == "RETRIEVAL_QUERY":
+        prepared_texts = [QUERY_INSTRUCTION + text for text in texts]
+    elif task_type == "RETRIEVAL_DOCUMENT":
+        prepared_texts = texts
+    else:
+        raise ValueError(f"Unsupported embedding task type: {task_type}")
+    if not prepared_texts:
+        return []
+    max_seq_length = int(getattr(model, "max_seq_length", 512))
+    overlong = [
+        index
+        for index, text in enumerate(prepared_texts)
+        if len(model.tokenizer.encode(text, add_special_tokens=True)) > max_seq_length
+    ]
+    if overlong:
+        raise ValueError(
+            f"{len(overlong)} embedding input(s) exceed the model's {max_seq_length}-token limit; "
+            f"first overlong batch position: {overlong[0]}. Refine the source chunk or rule card."
+        )
+    try:
+        embeddings = model.encode(
+            prepared_texts,
+            batch_size=EMBEDDING_BATCH_SIZE,
+            show_progress_bar=False,
+            convert_to_numpy=True,
+            normalize_embeddings=True,
+        )
+    except Exception as exc:
+        raise RuntimeError(f"Local Hugging Face embedding failed for {len(texts)} text(s): {type(exc).__name__}: {exc}") from exc
+    vectors = [[float(value) for value in row] for row in embeddings]
+    if len(vectors) != len(texts) or any(not vector for vector in vectors):
+        raise RuntimeError(f"Hugging Face returned {len(vectors)} embeddings for {len(texts)} texts.")
     return vectors
 
 
-def _get_collection() -> tuple[Any, Any, str]:
-    """Open the persistent Chroma collection and its matching embedding client."""
+def _get_collection() -> tuple[Any, Any, str, str, int]:
+    """Open Chroma and ensure its vectors match the configured HF model."""
     try:
         import chromadb
     except ImportError as exc:
@@ -326,36 +383,45 @@ def _get_collection() -> tuple[Any, Any, str]:
     db_dir = _setting_path("CHROMA_DB_DIR", DEFAULT_DB_DIR)
     db_dir.mkdir(parents=True, exist_ok=True)
     chroma = chromadb.PersistentClient(path=str(db_dir))
+    model, model_name, revision = _get_embedding_model()
+    dimensions = int(model.get_sentence_embedding_dimension())
+    expected_metadata = {
+        "hnsw:space": "cosine",
+        "embedding_provider": "huggingface_sentence_transformers_local",
+        "embedding_model": model_name,
+        "embedding_revision": revision,
+        "embedding_dimensions": dimensions,
+    }
     collection = chroma.get_or_create_collection(
         name=COLLECTION_NAME,
-        metadata={"hnsw:space": "cosine", "embedding_model": os.getenv("GEMINI_EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL)},
+        metadata=expected_metadata,
     )
-    google_client, model = _get_embedding_client()
-    stored_model = (collection.metadata or {}).get("embedding_model")
-    if stored_model and stored_model != model:
+    stored_metadata = collection.metadata or {}
+    if any(stored_metadata.get(key) != value for key, value in expected_metadata.items()):
         raise RuntimeError(
-            f"This database uses {stored_model}, but .env selects {model}. "
-            "Use a fresh database directory before changing embedding models."
+            f"The Chroma collection metadata does not match the configured local model "
+            f"{model_name!r} at revision {revision!r}. Use a new CHROMA_DB_DIR and rebuild "
+            "the index; vectors from different models or revisions must not be mixed."
         )
-    return collection, google_client, model
+    return collection, model, model_name, revision, dimensions
 
 
 def build_knowledge_base(card_dir: Path = DEFAULT_CARD_DIR) -> dict[str, int | str]:
     """Embed verified cards and official document chunks in local Chroma."""
     card_chunks, skipped = load_verified_cards(card_dir)
-    document_chunks = load_official_document_chunks()
+    embedding_model, model_name, revision = _get_embedding_model()
+    document_chunks = load_official_document_chunks(tokenizer=embedding_model.tokenizer)
     chunks = card_chunks + document_chunks
     if not chunks:
         raise RuntimeError("No verified cards or official document chunks were found to index.")
 
-    collection, google_client, model = _get_collection()
+    collection, embedding_model, model_name, revision, dimensions = _get_collection()
     vectors: list[list[float]] = []
-    for start in range(0, len(chunks), 16):
-        batch = chunks[start : start + 16]
+    for start in range(0, len(chunks), EMBEDDING_BATCH_SIZE):
+        batch = chunks[start : start + EMBEDDING_BATCH_SIZE]
         vectors.extend(
             _embed_texts(
-                google_client,
-                model,
+                embedding_model,
                 [chunk.document for chunk in batch],
                 task_type="RETRIEVAL_DOCUMENT",
             )
@@ -374,7 +440,10 @@ def build_knowledge_base(card_dir: Path = DEFAULT_CARD_DIR) -> dict[str, int | s
         "indexed_document_chunks": len(document_chunks),
         "skipped_unverified": skipped,
         "collection": COLLECTION_NAME,
-        "embedding_model": model,
+        "embedding_provider": "huggingface_sentence_transformers_local",
+        "embedding_model": model_name,
+        "embedding_revision": revision,
+        "embedding_dimensions": dimensions,
     }
 
 
@@ -385,16 +454,11 @@ def search_knowledge_base(query: str, *, k: int = 3) -> list[dict[str, Any]]:
     if k < 1:
         raise ValueError("k must be at least 1")
 
-    collection, google_client, model = _get_collection()
+    collection, model, _, _, _ = _get_collection()
     total = collection.count()
     if total == 0:
         raise RuntimeError("The knowledge base is empty. Build it before searching.")
-    query_vector = _embed_texts(
-        google_client,
-        model,
-        [query],
-        task_type="RETRIEVAL_QUERY",
-    )[0]
+    query_vector = _embed_texts(model, [query], task_type="RETRIEVAL_QUERY")[0]
     result = collection.query(
         query_embeddings=[query_vector],
         n_results=min(k, total),

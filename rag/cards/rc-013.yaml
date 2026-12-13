@@ -1,0 +1,30 @@
+id: rc-013
+title: Do not expect a separate JRE image inside JDK 11 and later
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [runtime-image, jre, deployment, paths]
+symptoms:
+  - >-
+    A script or deployment tool that constructs a runtime path using
+    JAVA_HOME/jre may fail to find java or other runtime files on JDK 11+.
+cause: >-
+  Oracle documents that JDK 11 and later do not have a separate JRE image.
+  The JDK and JRE image layout also changed with modular runtime images in
+  JDK 9 and 10.
+fix: >-
+  Search scripts, service definitions, and deployment configuration for
+  hard-coded jre subdirectories. Resolve the executable from the selected
+  JAVA_HOME or package a dedicated runtime with jlink when the application
+  requires a custom runtime image.
+before_after: |
+  Before: JAVA_HOME/jre/bin/java
+  After: use the selected JDK's bin/java, or the executable in an explicitly
+  created and tested custom runtime image.
+pitfalls:
+  - >-
+    Do not assume every vendor packages JDK distributions identically; resolve
+    the actual JAVA_HOME and test the deployment layout.
+sources:
+  - https://docs.oracle.com/en/java/javase/17/migrate/migrating-jdk-8-later-jdk-releases.html
+  - https://openjdk.org/jeps/220

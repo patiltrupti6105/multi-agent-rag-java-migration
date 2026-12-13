@@ -1,0 +1,29 @@
+id: rc-017
+title: Remove the obsolete endorsed standards override configuration
+applies:
+  jdk_from: 8
+  jdk_to: 17
+  tags: [endorsed-standards, modules, launcher]
+symptoms:
+  - >-
+    java or javac exits because JAVA_HOME/lib/endorsed exists or
+    java.endorsed.dirs is configured on JDK 9 and later.
+cause: >-
+  JDK 9 removed the endorsed standards override mechanism. The launcher and
+  compiler reject the former directory and system property.
+fix: >-
+  Remove the endorsed directory and unset java.endorsed.dirs. If the
+  application must override a standard module, check whether an upgradeable
+  module is appropriate; otherwise configure the API explicitly on the
+  class path where supported.
+before_after: |
+  Before: use java.endorsed.dirs to replace a JDK API.
+  After: remove the setting and use a supported upgradeable module or explicit
+  dependency strategy appropriate to the application.
+pitfalls:
+  - >-
+    Do not place an arbitrary API JAR on the class path and assume it overrides
+    a platform module; verify the module and runtime behavior.
+sources:
+  - https://docs.oracle.com/en/java/javase/17/migrate/migrating-jdk-8-later-jdk-releases.html
+  - https://openjdk.org/jeps/220

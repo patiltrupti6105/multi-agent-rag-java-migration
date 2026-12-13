@@ -180,7 +180,10 @@ def load_experiment_config(path: str | Path) -> ExperimentConfig:
 def run_experiment(config: ExperimentConfig, *, retriever: Retriever | None = None) -> dict[str, object]:
     """Run each selected project/approach/repetition with recoverable records."""
     if any(approach in {"A2", "A3"} for approach in config.approaches) and retriever is None:
-        raise ValueError("A2 and A3 require an injected real retriever; no experiment was started")
+        from src.rag.chroma_retriever import ChromaRetriever
+
+        retriever = ChromaRetriever()
+        retriever.validate_ready()
 
     experiment_id = config.experiment_id or _default_experiment_id(config)
     output_dir = config.output_root.expanduser().resolve() / experiment_id
@@ -820,7 +823,11 @@ def _load_retriever(specification: str):
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run a recoverable A1/A2/A3 comparative experiment")
     parser.add_argument("--config", required=True, help="Path to experiment JSON configuration")
-    parser.add_argument("--retriever", help="Retriever factory or object as python.module:attribute")
+    parser.add_argument(
+        "--retriever",
+        help="Optional custom retriever factory or object as python.module:attribute; "
+        "A2/A3 use the built-in Chroma retriever by default",
+    )
     args = parser.parse_args(argv)
     config = load_experiment_config(args.config)
     retriever = _load_retriever(args.retriever) if args.retriever else None

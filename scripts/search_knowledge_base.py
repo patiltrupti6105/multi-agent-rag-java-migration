@@ -1,4 +1,4 @@
-"""Search the local Java migration knowledge base with Gemini embeddings."""
+"""Search the local Java migration knowledge base with Hugging Face embeddings."""
 
 from __future__ import annotations
 
