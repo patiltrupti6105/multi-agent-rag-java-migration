@@ -1,0 +1,20 @@
+Person 2 experiment environment readiness record
+Recorded: 2026-12-14
+Project Git branch: samruddhi
+Project Git commit: c2a0a382e73986a0e77d78481aeaa61147230ed7
+Operating system: Windows 11, amd64
+Python: 3.13.1
+JDK used by Maven: Eclipse Temurin 17.0.14+7
+Maven: Apache Maven 3.10.2
+Gemini model configured: gemini-3.8-flash
+GOOGLE_API_KEY: configured (value intentionally not recorded)
+Chroma database directory: data/knowledge_base/chroma
+Chroma database readiness: built at data/knowledge_base/chroma; pilot A2/A3 runs successfully initialized retrieval
+Embedding model configured by code default: BAAI/bge-small-en-v1.5, revision main, CPU
+Installed relevant packages: sentence-transformers 6.3.0; torch 2.11.0+cu126; chromadb 1.5.9; langchain-google-genai 4.6.0; langgraph 1.2.25; pydantic 2.14.4
+Pilot status: 9/9 terminal records written; 5 succeeded and 4 failed after Gemini free-tier daily request quota was exhausted. The failed runs are provider/quota failures, not demonstrated migration failures. The pilot is not a complete comparison. See results/pilot-a1-a2-a3-2026-12-14/.
+Final planned runs: 36 projects x 3 approaches x 3 repetitions = 324
+Final experiment config: experiments/experiment_person2_final.json
+Final project manifest: data/final_experiment_repos.csv
+Readiness decision: the environment and Chroma retrieval are operational. Final evaluation is blocked until the pilot can be repeated without quota failures and the Gemini quota is sufficient for the 324 planned runs.
+

@@ -17,6 +17,7 @@ from pydantic import BaseModel
 
 from src.schemas import A2EditSet, EditSet
 from src.utils.settings import Settings, get_settings
+from src.llm.errors import GeminiDailyQuotaExceeded
 
 
 class LLMClientError(RuntimeError):
@@ -113,6 +114,25 @@ def _aggregate_usage(
     return sum(value for value in values if value is not None)
 
 
+def _is_daily_quota_exhaustion(error: Exception) -> bool:
+    message = str(error).casefold()
+    markers = (
+        "generaterequestsperdaypermodelfreetier",
+        "generate_content_free_tier_requests",
+        "requests per day",
+        "daily request quota",
+    )
+    return any(marker in message for marker in markers)
+
+
+def _is_transient_service_overload(error: Exception) -> bool:
+    """Avoid spending the remaining request budget retrying a 503 overload."""
+    message = str(error).casefold()
+    return "503" in message and (
+        "unavailable" in message or "high demand" in message or "no capacity" in message
+    )
+
+
 class GeminiClient:
     """Small retrying client that validates structured output and logs attempts."""
 
@@ -201,6 +221,20 @@ class GeminiClient:
                         **{key: value for key, value in usage.items() if key != "attempt"},
                     }
                 )
+                if _is_daily_quota_exhaustion(exc):
+                    raise GeminiDailyQuotaExceeded(
+                        self._safe_error(exc),
+                        call_count=call_count,
+                        tokens_in=_aggregate_usage(attempt_usage, "tokens_in"),
+                        tokens_out=_aggregate_usage(attempt_usage, "tokens_out"),
+                        tokens_total=_aggregate_usage(attempt_usage, "tokens_total"),
+                        attempt_usage=tuple(attempt_usage),
+                    ) from None
+                if _is_transient_service_overload(exc):
+                    # The experiment runner records this run as pending and
+                    # resumes it later. Immediate retries were repeatedly
+                    # consuming free-tier requests while Gemini returned 503.
+                    break
                 if attempt < self.max_attempts:
                     self.sleeper(self.retry_delay_seconds * attempt)
                 continue
@@ -234,7 +268,7 @@ class GeminiClient:
         message = self._safe_error(last_error) if last_error else "unknown error"
         schema_name = "EditSet" if self.schema in (EditSet, A2EditSet) else self.schema.__name__
         raise LLMClientError(
-            f"Gemini did not return a valid {schema_name} after {self.max_attempts} attempts: {message}",
+            f"Gemini did not return a valid {schema_name} after {call_count} attempt(s): {message}",
             call_count=call_count,
             tokens_in=_aggregate_usage(attempt_usage, "tokens_in"),
             tokens_out=_aggregate_usage(attempt_usage, "tokens_out"),

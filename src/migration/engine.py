@@ -15,6 +15,7 @@ from typing import Any, Iterable, Mapping
 
 from src.rag.retriever import KnowledgeItem, Retriever
 from src.schemas import A2EditSet, EditSet
+from src.llm.errors import GeminiDailyQuotaExceeded
 
 
 DEFAULT_MAX_ATTEMPTS = 4  # initial proposal plus three repair proposals
@@ -277,6 +278,8 @@ def run_migration(
                 editset = proposal
             else:
                 editset = EditSet.model_validate(proposal)
+        except GeminiDailyQuotaExceeded:
+            raise
         except Exception as error:
             record["llm_call_count"] = getattr(error, "call_count", record["llm_call_count"])
             record["tokens_in"] = getattr(error, "tokens_in", record["tokens_in"])

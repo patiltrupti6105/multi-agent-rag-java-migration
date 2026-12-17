@@ -57,3 +57,7 @@ experiments/candidate_repos/
 candidates/
 experiments/repos.csv
 
+
+# Local clones and generated screening build logs
+experiments/candidate_repos_round1/
+screening/screening_artifacts_*/

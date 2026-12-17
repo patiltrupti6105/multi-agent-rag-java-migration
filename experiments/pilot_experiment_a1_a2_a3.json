@@ -1,0 +1,11 @@
+{
+  "experiment_id": "pilot-a1-a2-a3-2026-12-14",
+  "project_manifest": "pilot_projects.csv",
+  "approaches": ["A1", "A2", "A3"],
+  "repetitions": 1,
+  "first_run_no": 1,
+  "output_root": "../results",
+  "knowledge_token_budget": 3000,
+  "max_migration_attempts": 4,
+  "gemini_model": "gemini-3.8-flash"
+}

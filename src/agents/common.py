@@ -9,6 +9,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from src.llm.client import ask_with_usage
+from src.llm.errors import GeminiDailyQuotaExceeded
 from src.migration.engine import _safe_exception
 from src.agents.state import A3State
 
@@ -44,6 +45,8 @@ def call_agent(
         tokens_out = response.tokens_out
         tokens_total = response.tokens_total
         attempts = list(response.attempt_usage)
+    except GeminiDailyQuotaExceeded:
+        raise
     except Exception as error:
         call_count = int(getattr(error, "call_count", 0) or 0)
         tokens_in = getattr(error, "tokens_in", None)
