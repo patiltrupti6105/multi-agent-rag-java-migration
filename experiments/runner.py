@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import errno
 import hashlib
 import importlib
 import json
@@ -29,6 +30,7 @@ from typing import Any, Iterable, Mapping, Sequence
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from src.migration import engine
+from src.llm.errors import GeminiDailyQuotaExceeded
 from src.rag.retriever import Retriever
 
 
@@ -225,16 +227,60 @@ def run_experiment(config: ExperimentConfig, *, retriever: Retriever | None = No
                 retried_count += 1
             checkpoint[run_key] = {"state": "running", "updated_at": _utc_now()}
             _write_checkpoint(checkpoint_path, checkpoint)
-            record = _execute_one(
-                config,
-                project,
-                approach,
-                run_no,
-                run_key,
-                experiment_id,
-                metadata,
-                retriever,
-            )
+            try:
+                record = _execute_one(
+                    config,
+                    project,
+                    approach,
+                    run_no,
+                    run_key,
+                    experiment_id,
+                    metadata,
+                    retriever,
+                )
+            except GeminiDailyQuotaExceeded as error:
+                checkpoint[run_key] = {
+                    "state": "pending",
+                    "updated_at": _utc_now(),
+                    "pause_reason": _safe_error(error),
+                }
+                _write_checkpoint(checkpoint_path, checkpoint)
+                _write_tables(output_dir, experiment_id, config, raw_records)
+                return {
+                    "status": "paused_quota",
+                    "experiment_id": experiment_id,
+                    "output_dir": str(output_dir),
+                    "planned_runs": len(expected),
+                    "completed_runs": len(raw_by_key),
+                    "paused_run": {
+                        "project_id": project.project_id,
+                        "approach": approach,
+                        "run_no": run_no,
+                    },
+                    "message": "Daily Gemini quota exhausted. Re-run the same command after quota reset to resume.",
+                }
+            if _is_transient_provider_failure(record):
+                _append_transient_attempt(output_dir / "transient_attempts.jsonl", record)
+                checkpoint[run_key] = {
+                    "state": "pending",
+                    "updated_at": _utc_now(),
+                    "pause_reason": _safe_error(RuntimeError(str((record.get("run_result") or {}).get("error") or "Transient provider/network error"))),
+                }
+                _write_checkpoint(checkpoint_path, checkpoint)
+                _write_tables(output_dir, experiment_id, config, raw_records)
+                return {
+                    "status": "paused_transient_failure",
+                    "experiment_id": experiment_id,
+                    "output_dir": str(output_dir),
+                    "planned_runs": len(expected),
+                    "completed_runs": len(raw_by_key),
+                    "paused_run": {
+                        "project_id": project.project_id,
+                        "approach": approach,
+                        "run_no": run_no,
+                    },
+                    "message": "A temporary Gemini/network failure was saved to transient_attempts.jsonl. Fix connectivity or switch to a project with available quota, then rerun the same config.",
+                }
             # A terminal failure is still a complete experiment record. Only a
             # killed/interrupted process remains in the running checkpoint state.
             _append_raw_record(raw_path, raw_records, record)
@@ -288,6 +334,8 @@ def _execute_one(
         if not isinstance(result, Mapping):
             raise TypeError(f"{approach} returned a non-mapping run result")
         run_result = dict(result)
+    except GeminiDailyQuotaExceeded:
+        raise
     except Exception as error:
         ended_at = _utc_now()
         run_result = {
@@ -615,11 +663,44 @@ def _remove_stale_lock(path: Path) -> bool:
     if lock.get("host") != socket.gethostname():
         return False
     try:
-        os.kill(int(lock["pid"]), 0)
-    except (ProcessLookupError, ValueError, KeyError, TypeError):
+        pid = int(lock["pid"])
+    except (ValueError, KeyError, TypeError):
+        path.unlink(missing_ok=True)
+        return True
+    if os.name == "nt":
+        # Windows does not support the POSIX os.kill(pid, 0) existence probe;
+        # it raises WinError 11 even for a valid PID. Query the process handle
+        # instead and reclaim only when Windows confirms that the PID is gone.
+        import ctypes
+
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        open_process = kernel32.OpenProcess
+        open_process.argtypes = (ctypes.c_uint32, ctypes.c_int, ctypes.c_uint32)
+        open_process.restype = ctypes.c_void_p
+        close_handle = kernel32.CloseHandle
+        close_handle.argtypes = (ctypes.c_void_p,)
+        close_handle.restype = ctypes.c_int
+        handle = open_process(0x1000, 0, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if handle:
+            close_handle(handle)
+            return False
+        # ERROR_INVALID_PARAMETER means the PID does not exist. For access
+        # denied or any other error, keep the lock to avoid racing a live run.
+        if ctypes.get_last_error() != 87:
+            return False
+        path.unlink(missing_ok=True)
+        return True
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
         path.unlink(missing_ok=True)
         return True
     except PermissionError:
+        return False
+    except OSError as error:
+        if error.errno == errno.ESRCH:
+            path.unlink(missing_ok=True)
+            return True
         return False
     return False
 
@@ -812,6 +893,55 @@ def _safe_error(error: Exception) -> str:
     return f"{type(error).__name__}: {detail or 'operation failed'}"
 
 
+def _is_transient_provider_failure(record: Mapping[str, object]) -> bool:
+    """Identify provider/network failures that should pause for a later retry."""
+    result = record.get("run_result")
+    if not isinstance(result, Mapping):
+        return False
+    status = str(result.get("status") or "").casefold()
+    if status not in {"llm_error", "agent_error", "runner_exception"}:
+        return False
+    error = str(result.get("error") or "").casefold()
+    markers = (
+        "503 unavailable",
+        "service unavailable",
+        "high demand",
+        "getaddrinfo failed",
+        "name or service not known",
+        "temporary failure in name resolution",
+        "connection reset",
+        "connection aborted",
+        "connection timed out",
+        "timed out",
+        "temporarily unavailable",
+        "resource_exhausted",
+        "too many requests",
+        "rate limit",
+        "429",
+    )
+    return any(marker in error for marker in markers)
+
+
+def _append_transient_attempt(path: Path, record: Mapping[str, object]) -> None:
+    result = record.get("run_result")
+    result = result if isinstance(result, Mapping) else {}
+    attempt = {
+        "recorded_at": _utc_now(),
+        "experiment_id": record.get("experiment_id"),
+        "run_key": record.get("run_key"),
+        "project_id": record.get("project_id"),
+        "approach": record.get("approach"),
+        "run_no": record.get("run_no"),
+        "status": result.get("status"),
+        "duration_seconds": result.get("duration_seconds"),
+        "error": result.get("error"),
+    }
+    with path.open("a", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(attempt, ensure_ascii=False, sort_keys=True, default=str) + "\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
 def _load_retriever(specification: str):
     module_name, separator, attribute = specification.partition(":")
     if not separator or not module_name or not attribute:
@@ -833,6 +963,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     retriever = _load_retriever(args.retriever) if args.retriever else None
     summary = run_experiment(config, retriever=retriever)
     print(json.dumps(summary, indent=2))
+    if summary.get("status") == "paused_quota":
+        return 2
+    if summary.get("status") == "paused_transient_failure":
+        return 3
     return 0
 
 

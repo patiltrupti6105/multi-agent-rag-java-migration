@@ -12,11 +12,8 @@ import xml.etree.ElementTree as ET
 
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
-
-# =========================================================
-# CONFIGURATION
-# =========================================================
 
 JAVA_TAGS = {
     "maven.compiler.source",
@@ -54,29 +51,122 @@ EXTERNAL_PATTERNS = {
     ),
 }
 
+
 AUDIT_FIELDS = [
     "repo",
     "repo_url",
     "base_commit",
     "repository_path",
+    "persistent_repo_path",
     "validated_commit",
+    "repo_url_status",
+    "repo_url_notes",
+    "pinned_commit_status",
+    "pin_conflict_notes",
+    "clean_checkout_status",
+    "clean_checkout_notes",
+    "project_structure_status",
+    "project_structure_notes",
+    "project_size_status",
+    "project_size_notes",
     "java8_status",
     "java8_evidence",
+    "jdk17_baseline_status",
+    "jdk17_baseline_notes",
+    "validation_status",
+    "original_java_level",
+    "observed_pom_count",
+    "root_declares_modules",
+    "module_count",
+    "num_java_files",
+    "num_loc",
+    "num_src_test_java_files",
+    "num_test_cases",
+    "license",
+    "jdk17_build_status",
+    "jdk17_compile_status",
+    "jdk17_test_status",
+    "jdk17_build_seconds",
+    "baseline_test_integrity_status",
+    "baseline_test_integrity_notes",
+    "main_compile_status",
+    "test_compile_status",
+    "actual_tests_run",
+    "actual_test_failures",
+    "actual_test_errors",
+    "actual_tests_skipped",
+    "screening_recommendation",
+    "screening_error",
+    "prefilter_status",
+    "prefilter_reasons",
     "external_service_indicators",
     "external_review_status",
     "external_review_notes",
     "free_fix_status",
+    "free_fix_recorded_classification",
     "free_fix_classification",
     "free_fix_tests",
     "free_fix_seconds",
     "free_fix_error",
+    "free_fix_log_diagnosis",
+    "free_fix_screening_status",
     "a1_pilot_status",
     "a2_pilot_status",
     "a3_pilot_status",
     "pilot_status",
+    "eligibility_status",
+    "dataset_role",
     "final_decision",
     "final_decision_reason",
 ]
+
+FINAL_FIELDS = [
+    "project_id",
+    "path",
+    "repository_url",
+    "commit",
+    "license",
+    "java8_status",
+    "java8_evidence",
+    "project_structure_status",
+    "project_structure_evidence",
+    "project_size_status",
+    "project_size_evidence",
+    "jdk17_baseline_status",
+    "jdk17_build_status",
+    "jdk17_compile_status",
+    "jdk17_test_status",
+    "main_compile_status",
+    "test_compile_status",
+    "jdk17_build_seconds",
+    "baseline_test_integrity_status",
+    "baseline_test_integrity_notes",
+    "actual_tests_run",
+    "actual_test_failures",
+    "actual_test_errors",
+    "actual_tests_skipped",
+    "external_service_decision",
+    "external_service_indicators",
+    "external_service_notes",
+    "free_fix_status",
+    "free_fix_classification",
+    "free_fix_recorded_classification",
+    "free_fix_tests",
+    "free_fix_seconds",
+    "free_fix_error",
+    "free_fix_log_diagnosis",
+    "free_fix_interpretation",
+    "cohort_status",
+    "selection_reason",
+]
+
+MIN_JAVA_FILES = 5
+MIN_PRODUCTION_LOC = 200
+MIN_TEST_SOURCE_FILES = 2
+MIN_RECORDED_TEST_CASES = 10
+MIN_EXECUTED_TESTS = 10
+MAX_BUILD_SECONDS = 300
+MIN_FINAL_PROJECTS = 6
 
 
 # =========================================================
@@ -309,8 +399,7 @@ def verify_existing_repository(
     if head["returncode"] != 0 or not actual_commit:
         return False, "", "Could not read repository HEAD"
 
-    # The CSV may contain either a full or abbreviated commit hash.
-    if not actual_commit.lower().startswith(expected_commit.lower()):
+    if actual_commit.lower() != expected_commit.lower():
         return (
             False,
             actual_commit,
@@ -730,39 +819,6 @@ def perform_free_fix(
 
 
 # =========================================================
-# PERSON 1 PILOT RESULTS
-# =========================================================
-
-def load_pilot_results(path: Path | None) -> dict:
-
-    if path is None or not path.exists():
-        return {}
-
-    results = {}
-
-    for row in read_csv(path):
-
-        repo = get_value(row, "repo", "repository")
-
-        if not repo:
-            continue
-
-        results[repo.lower()] = {
-            "a1_pilot_status": normalize_status(
-                get_value(row, "a1_status", "a1_pilot_status")
-            ),
-            "a2_pilot_status": normalize_status(
-                get_value(row, "a2_status", "a2_pilot_status")
-            ),
-            "a3_pilot_status": normalize_status(
-                get_value(row, "a3_status", "a3_pilot_status")
-            ),
-        }
-
-    return results
-
-
-# =========================================================
 # EXTERNAL REVIEW
 # =========================================================
 
@@ -838,10 +894,8 @@ def load_external_reviews(path: Path) -> dict:
 
 def validate_candidate(
     row: dict,
-    pilot: dict,
     external: dict,
     repos_dir: Path,
-    timeout: int,
 ) -> dict:
 
     repo = get_value(row, "repo", "repository")
@@ -867,10 +921,16 @@ def validate_candidate(
         "repo_url": repo_url,
         "base_commit": commit,
         "final_decision": "not_selected",
-        "free_fix_status": "not_run",
-        "free_fix_classification": "inconclusive",
-        "pilot_status": "pending",
     })
+    for field in (
+        "free_fix_status",
+        "free_fix_classification",
+        "free_fix_recorded_classification",
+        "free_fix_tests",
+        "free_fix_seconds",
+        "free_fix_error",
+    ):
+        result[field] = get_value(row, field)
 
     reasons = []
 
@@ -967,52 +1027,7 @@ def validate_candidate(
         reasons.append("External-service review not approved")
 
     # -----------------------------------------------------
-    # 5. Free-fix experiment on disposable local copy
-    # -----------------------------------------------------
-
-    freefix = perform_free_fix(
-        project,
-        timeout,
-    )
-
-    result.update(freefix)
-
-    if result["free_fix_status"] not in {"pass", "fail"}:
-        reasons.append("Free-fix experiment inconclusive")
-
-    # -----------------------------------------------------
-    # 6. Person 1 A1/A2/A3 pilot results
-    # -----------------------------------------------------
-
-    pilot_row = pilot.get(repo.lower(), {})
-
-    for key in [
-        "a1_pilot_status",
-        "a2_pilot_status",
-        "a3_pilot_status",
-    ]:
-        result[key] = pilot_row.get(key, "pending")
-
-    pilot_values = [
-        result["a1_pilot_status"],
-        result["a2_pilot_status"],
-        result["a3_pilot_status"],
-    ]
-
-    if all(value == "pass" for value in pilot_values):
-        result["pilot_status"] = "pass"
-
-    elif "fail" in pilot_values:
-        result["pilot_status"] = "fail"
-
-    else:
-        result["pilot_status"] = "pending"
-
-    if result["pilot_status"] != "pass":
-        reasons.append("A1/A2/A3 pilot not fully passed")
-
-    # -----------------------------------------------------
-    # 7. Final decision
+    # 5. Final decision
     # -----------------------------------------------------
 
     if reasons:
@@ -1034,12 +1049,820 @@ def validate_candidate(
 # MAIN
 # =========================================================
 
+def index_by_repo(rows: list[dict]) -> dict[str, list[dict]]:
+    indexed: dict[str, list[dict]] = {}
+
+    for row in rows:
+        repo = get_value(row, "repo", "repository").lower()
+
+        if repo:
+            indexed.setdefault(repo, []).append(row)
+
+    return indexed
+
+
+def parse_int(value: Any) -> int | None:
+    try:
+        if value is None or not str(value).strip():
+            return None
+
+        return int(float(str(value).strip()))
+    except (TypeError, ValueError):
+        return None
+
+
+def parse_float(value: Any) -> float | None:
+    try:
+        if value is None or not str(value).strip():
+            return None
+
+        return float(str(value).strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def valid_repository_url(value: str) -> bool:
+    value = value.strip()
+
+    if re.fullmatch(r"git@[^:/\s]+:[^/\s]+/[^/\s]+(?:\.git)?", value):
+        return True
+
+    parsed = urlparse(value)
+    return (
+        parsed.scheme in {"http", "https", "ssh", "git"}
+        and bool(parsed.hostname)
+        and len([part for part in parsed.path.split("/") if part]) >= 2
+    )
+
+
+def url_matches_repo(url: str, repo: str) -> bool:
+    match = re.fullmatch(
+        r"git@[^:/\s]+:([^/\s]+/[^/\s]+?)(?:\.git)?",
+        url.strip(),
+    )
+
+    if match:
+        remote_repo = match.group(1)
+    else:
+        parsed = urlparse(url.strip())
+        remote_repo = parsed.path.strip("/")
+        if remote_repo.lower().endswith(".git"):
+            remote_repo = remote_repo[:-4]
+
+    return remote_repo.casefold() == repo.strip().casefold()
+
+
+def origin_url(project: Path) -> str:
+    result = run_command(
+        ["git", "-C", str(project), "remote", "get-url", "origin"],
+        timeout=30,
+    )
+    return result["stdout"].strip() if result["returncode"] == 0 else ""
+
+
+def classify_free_fix(previous: dict) -> tuple[str, str, str]:
+    status = get_value(previous, "free_fix_status").lower()
+    recorded_classification = get_value(
+        previous,
+        "free_fix_recorded_classification",
+        "free_fix_classification",
+        default="inconclusive",
+    )
+    error = get_value(previous, "free_fix_error")
+    if status == "fail" and recorded_classification == "infrastructure_blocked":
+        return status, "infrastructure_blocked", "unresolved"
+    if status == "pass" and recorded_classification == "inconclusive":
+        return status, "inconclusive", "unresolved"
+    combined = f"{error} {recorded_classification}".lower()
+
+    if status == "pass":
+        return status, "too_easy", "too_easy_signal"
+
+    if status == "fail" and (
+        "unsupported class file major version 61" in combined
+        or ("jacoco" in combined and "instrument" in combined)
+    ):
+        return status, "infrastructure_blocked", "unresolved"
+
+    if status in {"fail", "pending", "not_run", ""}:
+        return status or "not_run", "inconclusive", "unresolved"
+
+    return status, recorded_classification or "inconclusive", "unresolved"
+
+
+def evaluate_structure(row: dict) -> str:
+    pom_count = parse_int(row.get("observed_pom_count"))
+    module_count = parse_int(row.get("module_count"))
+    declares_modules = get_value(row, "root_declares_modules").lower()
+
+    if pom_count is None or module_count is None or not declares_modules:
+        return "pending"
+
+    if pom_count != 1 or module_count != 1 or declares_modules != "false":
+        return "fail"
+
+    return "pass"
+
+
+def evaluate_size(row: dict, prefilter_rows: list[dict]) -> str:
+    if not prefilter_rows:
+        return "pending"
+
+    commits = {
+        get_value(item, "base_commit", "commit").lower()
+        for item in prefilter_rows
+    }
+    candidate_commit = get_value(row, "base_commit", "commit").lower()
+
+    if len(commits) != 1 or candidate_commit not in commits:
+        return "fail"
+
+    prefilter_status = {
+        get_value(item, "prefilter_status").lower()
+        for item in prefilter_rows
+    }
+
+    if prefilter_status != {"accepted"}:
+        return "fail" if "rejected" in prefilter_status else "pending"
+
+    values = [
+        parse_int(row.get("num_java_files")),
+        parse_int(row.get("num_loc")),
+        parse_int(row.get("num_src_test_java_files")),
+        parse_int(row.get("num_test_cases")),
+    ]
+
+    if any(value is None for value in values):
+        return "pending"
+
+    java_files, production_loc, test_files, test_cases = values
+
+    if (
+        java_files < MIN_JAVA_FILES
+        or production_loc < MIN_PRODUCTION_LOC
+        or test_files < MIN_TEST_SOURCE_FILES
+        or test_cases < MIN_RECORDED_TEST_CASES
+    ):
+        return "fail"
+
+    return "pass"
+
+
+def describe_structure(row: dict) -> str:
+    pom_count = parse_int(row.get("observed_pom_count"))
+    module_count = parse_int(row.get("module_count"))
+    declares_modules = get_value(row, "root_declares_modules").lower()
+
+    if pom_count is None or module_count is None or not declares_modules:
+        return "Required POM/module evidence is missing."
+
+    return (
+        f"Observed POMs={pom_count}, modules={module_count}, "
+        f"root declares modules={declares_modules}; required one POM, "
+        "one module, and no root module list."
+    )
+
+
+def describe_size(row: dict, prefilter_rows: list[dict]) -> str:
+    if not prefilter_rows:
+        return "No matching prefilter evidence exists."
+
+    values = {
+        "Java files": (parse_int(row.get("num_java_files")), MIN_JAVA_FILES),
+        "production LOC": (
+            parse_int(row.get("num_loc")),
+            MIN_PRODUCTION_LOC,
+        ),
+        "test source files": (
+            parse_int(row.get("num_src_test_java_files")),
+            MIN_TEST_SOURCE_FILES,
+        ),
+        "recorded test cases": (
+            parse_int(row.get("num_test_cases")),
+            MIN_RECORDED_TEST_CASES,
+        ),
+    }
+    return "; ".join(
+        f"{name}={value if value is not None else 'missing'} "
+        f"(minimum {minimum})"
+        for name, (value, minimum) in values.items()
+    )
+
+
+def describe_jdk17_baseline(
+    row: dict,
+    screening_rows: list[dict],
+) -> str:
+    values = {
+        "build": get_value(row, "jdk17_build_status") or "missing",
+        "screening compile": get_value(
+            screening_rows[0] if screening_rows else {},
+            "jdk17_compile_status",
+        ) or "missing",
+        "screening test": get_value(
+            screening_rows[0] if screening_rows else {},
+            "jdk17_test_status",
+        ) or "missing",
+        "main compile": get_value(row, "main_compile_status") or "missing",
+        "test compile": get_value(row, "test_compile_status") or "missing",
+        "tests": get_value(row, "actual_tests_run") or "missing",
+        "failures": get_value(row, "actual_test_failures") or "missing",
+        "errors": get_value(row, "actual_test_errors") or "missing",
+        "skipped": get_value(row, "actual_tests_skipped") or "missing",
+        "build seconds": get_value(row, "jdk17_build_seconds") or "missing",
+        "baseline test integrity": get_value(row, "baseline_test_integrity_status") or "missing",
+    }
+    return "; ".join(f"{key}={value}" for key, value in values.items())
+
+
+def evaluate_jdk17_baseline(
+    row: dict,
+    screening_rows: list[dict],
+) -> str:
+    if not screening_rows:
+        return "pending"
+
+    screening_commits = {
+        get_value(item, "base_commit", "commit").lower()
+        for item in screening_rows
+    }
+    candidate_commit = get_value(row, "base_commit", "commit").lower()
+
+    if len(screening_commits) != 1 or candidate_commit not in screening_commits:
+        return "fail"
+
+    # screen.py is the first-pass triage. A later evidence-completion run
+    # repeats Maven on a clean disposable copy and is the authoritative
+    # baseline for finalization, so an earlier unknown/failure must not
+    # permanently block a verified rerun.
+    if not get_value(row, "evidence_run_id"):
+        return "pending"
+
+    required_statuses = [
+        get_value(row, "jdk17_build_status").lower(),
+        get_value(row, "main_compile_status").lower(),
+        get_value(row, "test_compile_status").lower(),
+        get_value(row, "baseline_test_integrity_status").lower(),
+    ]
+
+    if "fail" in required_statuses:
+        return "fail"
+
+    if any(value != "pass" for value in required_statuses):
+        return "pending"
+
+    tests = parse_int(row.get("actual_tests_run"))
+    failures = parse_int(row.get("actual_test_failures"))
+    errors = parse_int(row.get("actual_test_errors"))
+    skipped = parse_int(row.get("actual_tests_skipped"))
+    seconds = parse_float(row.get("jdk17_build_seconds"))
+
+    if any(value is None for value in (tests, failures, errors, skipped, seconds)):
+        return "pending"
+
+    recorded_tests = parse_int(row.get("num_test_cases"))
+    required_tests = max(MIN_EXECUTED_TESTS, recorded_tests or MIN_EXECUTED_TESTS)
+    if failures > 0 or errors > 0 or tests < required_tests:
+        return "fail"
+
+    if tests - skipped < required_tests:
+        return "fail"
+
+    if seconds >= MAX_BUILD_SECONDS:
+        return "fail"
+
+    return "pass"
+
+
+def evaluate_external_review(review_rows: list[dict]) -> tuple[str, str]:
+    if not review_rows:
+        return "pending", "No external-service review rows found."
+
+    statuses = [
+        get_value(row, "review_status", "external_review_status").lower()
+        for row in review_rows
+    ]
+    notes = []
+
+    for row in review_rows:
+        service = get_value(row, "service_name", default="service finding")
+        status = get_value(
+            row,
+            "review_status",
+            "external_review_status",
+            default="pending",
+        ).lower()
+        detail = get_value(row, "review_notes", "external_review_notes")
+        if status != "pass":
+            notes.append(f"{service}: {status}; {detail}".rstrip("; "))
+
+    if all(status == "pass" for status in statuses):
+        return "pass", f"All {len(review_rows)} reviewed finding(s) are approved."
+
+    if "blocker" in statuses or "auto_excluded" in statuses:
+        return "fail", "; ".join(notes)
+
+    return "pending", "; ".join(notes) or "External-service review is incomplete."
+
+
+def checkout_status(
+    project: Path | None,
+    expected_commit: str,
+) -> tuple[str, str, str]:
+    if project is None or not project.is_dir():
+        return "pending", "", "Repository checkout path is missing."
+
+    valid, actual_commit, error = verify_existing_repository(
+        project,
+        expected_commit,
+    )
+
+    if valid:
+        return "pass", actual_commit, "Clean checkout at the exact pinned commit."
+
+    return "fail", actual_commit, error
+
+
+def source_pin_status(
+    repo: str,
+    base_commit: str,
+    *indexes: dict[str, list[dict]],
+) -> str:
+    if not re.fullmatch(r"[0-9a-fA-F]{40}", base_commit):
+        return "fail"
+
+    key = repo.lower()
+    for index in indexes:
+        records = index.get(key, [])
+        if not records:
+            return "pending"
+
+        commits = {
+            get_value(record, "base_commit", "commit").lower()
+            for record in records
+        }
+        if commits != {base_commit.lower()}:
+            return "fail"
+
+    return "pass"
+
+
+def evaluate_candidate_evidence(
+    row: dict,
+    previous: dict,
+    prefilter_rows: list[dict],
+    screening_rows: list[dict],
+    review_rows: list[dict],
+    prefilter_index: dict[str, list[dict]],
+    screening_index: dict[str, list[dict]],
+    audit_index: dict[str, list[dict]],
+) -> dict:
+    result = dict(previous)
+    result.update({key: value for key, value in row.items() if value not in (None, "")})
+    for field in AUDIT_FIELDS:
+        result.setdefault(field, "")
+
+    repo = get_value(row, "repo", "repository")
+    commit = get_value(row, "base_commit", "commit")
+    result["repo"] = repo
+    result["base_commit"] = commit
+    result["repository_path"] = get_value(
+        row,
+        "persistent_repo_path",
+        default=get_value(previous, "repository_path"),
+    )
+    result["persistent_repo_path"] = get_value(
+        row,
+        "persistent_repo_path",
+        default=get_value(previous, "persistent_repo_path"),
+    )
+    project_path = (
+        Path(result["persistent_repo_path"]).expanduser()
+        if result["persistent_repo_path"]
+        else None
+    )
+
+    remote = (
+        origin_url(project_path)
+        if project_path is not None and project_path.is_dir()
+        else ""
+    )
+    recorded_url = get_value(
+        row,
+        "repo_url",
+        "repository_url",
+        default=get_value(previous, "repo_url"),
+    )
+    result["repo_url"] = recorded_url or remote
+
+    if not result["repo_url"] or not valid_repository_url(result["repo_url"]):
+        result["repo_url_status"] = "pending"
+        result["repo_url_notes"] = "No valid repository URL is recorded."
+    elif not url_matches_repo(result["repo_url"], repo):
+        result["repo_url_status"] = "fail"
+        result["repo_url_notes"] = (
+            f"Repository URL does not identify candidate {repo}."
+        )
+    elif remote and not url_matches_repo(remote, repo):
+        result["repo_url_status"] = "fail"
+        result["repo_url_notes"] = (
+            f"Local origin URL does not identify candidate {repo}."
+        )
+    else:
+        result["repo_url_status"] = "pass"
+        result["repo_url_notes"] = "Recorded URL identifies the candidate repository."
+
+    # A prior audit is an optional input. Requiring its row on a fresh run
+    # makes every candidate pending even when the current screening and
+    # prefilter sources agree with the candidate's pinned commit.
+    pin_indexes = [prefilter_index, screening_index]
+    if audit_index:
+        pin_indexes.append(audit_index)
+    result["pinned_commit_status"] = source_pin_status(
+        repo,
+        commit,
+        *pin_indexes,
+    )
+    commits = {commit.lower()} if commit else set()
+    commits.update({
+        get_value(item, "base_commit", "commit").lower()
+        for collection in (
+            prefilter_rows,
+            screening_rows,
+            review_rows,
+        )
+        for item in collection
+        if get_value(item, "base_commit", "commit")
+    })
+    if len(commits) > 1:
+        result["pinned_commit_status"] = "fail"
+        result["pin_conflict_notes"] = (
+            "Conflicting base commits recorded across evidence files: "
+            + ", ".join(sorted(commits))
+        )
+    elif not re.fullmatch(r"[0-9a-fA-F]{40}", commit):
+        result["pin_conflict_notes"] = (
+            "The base commit is missing or is not a full 40-character SHA."
+        )
+    elif result["pinned_commit_status"] == "pending":
+        result["pin_conflict_notes"] = (
+            "One or more required evidence files do not record this commit."
+        )
+    else:
+        result["pin_conflict_notes"] = "All recorded commit pins agree."
+
+    checkout, actual_commit, checkout_notes = checkout_status(
+        project_path,
+        commit,
+    )
+    result["clean_checkout_status"] = checkout
+    result["clean_checkout_notes"] = checkout_notes
+    result["validated_commit"] = actual_commit or get_value(
+        previous,
+        "validated_commit",
+    )
+
+    if result["pinned_commit_status"] == "fail":
+        result["clean_checkout_status"] = "fail"
+
+    result["project_structure_status"] = evaluate_structure(row)
+    result["project_structure_notes"] = describe_structure(row)
+    result["project_size_status"] = evaluate_size(row, prefilter_rows)
+    result["project_size_notes"] = describe_size(row, prefilter_rows)
+
+    java_status = get_value(
+        row,
+        "java8_status",
+        default=get_value(previous, "java8_status"),
+    ).lower()
+    result["java8_status"] = java_status or "pending"
+    if result["java8_status"] not in {"pass", "fail", "pending"}:
+        result["java8_status"] = "pending"
+    java8_evidence = get_value(
+        row,
+        "java8_evidence",
+        default=get_value(previous, "java8_evidence"),
+    )
+    result["java8_evidence"] = (
+        java8_evidence or "No recorded Java 8 evidence."
+    )
+
+    result["jdk17_compile_status"] = get_value(
+        screening_rows[0] if screening_rows else {},
+        "jdk17_compile_status",
+    )
+    result["jdk17_test_status"] = get_value(
+        screening_rows[0] if screening_rows else {},
+        "jdk17_test_status",
+    )
+    result["jdk17_baseline_status"] = evaluate_jdk17_baseline(
+        row,
+        screening_rows,
+    )
+    result["jdk17_baseline_notes"] = describe_jdk17_baseline(
+        row,
+        screening_rows,
+    )
+
+    external_status, external_notes = evaluate_external_review(review_rows)
+    result["external_review_status"] = external_status
+    result["external_review_notes"] = external_notes
+
+    free_fix_evidence = dict(previous)
+    for field in (
+        "free_fix_status", "free_fix_classification",
+        "free_fix_recorded_classification", "free_fix_tests",
+        "free_fix_seconds", "free_fix_error",
+    ):
+        if get_value(row, field):
+            free_fix_evidence[field] = get_value(row, field)
+    recorded_classification = get_value(
+        free_fix_evidence,
+        "free_fix_recorded_classification",
+        "free_fix_classification",
+        default="inconclusive",
+    )
+    free_fix_status, classification, free_fix_signal = classify_free_fix(free_fix_evidence)
+    result["free_fix_status"] = free_fix_status
+    result["free_fix_recorded_classification"] = recorded_classification
+    result["free_fix_classification"] = classification
+    result["free_fix_screening_status"] = free_fix_signal
+
+    gates = [
+        "repo_url_status",
+        "pinned_commit_status",
+        "clean_checkout_status",
+        "project_structure_status",
+        "project_size_status",
+        "java8_status",
+        "jdk17_baseline_status",
+        "external_review_status",
+    ]
+    failed = [gate for gate in gates if result[gate] == "fail"]
+    pending = [gate for gate in gates if result[gate] == "pending"]
+
+    gate_notes = {
+        "repo_url_status": "repo_url_notes",
+        "clean_checkout_status": "clean_checkout_notes",
+        "project_structure_status": "project_structure_notes",
+        "project_size_status": "project_size_notes",
+        "java8_status": "java8_evidence",
+        "jdk17_baseline_status": "jdk17_baseline_notes",
+        "external_review_status": "external_review_notes",
+        "pinned_commit_status": "pin_conflict_notes",
+    }
+
+    if failed:
+        details = [
+            f"{gate}: {get_value(result, gate_notes.get(gate, ''), default=result[gate])}"
+            for gate in failed
+        ]
+        result["eligibility_status"] = "excluded"
+        result["final_decision"] = "not_selected"
+        result["dataset_role"] = "excluded"
+        result["final_decision_reason"] = "Required gate(s) failed: " + "; ".join(details)
+    elif pending:
+        details = [
+            f"{gate}: {get_value(result, gate_notes.get(gate, ''), default=result[gate])}"
+            for gate in pending
+        ]
+        result["eligibility_status"] = "pending"
+        result["final_decision"] = "pending"
+        result["dataset_role"] = "pending"
+        result["final_decision_reason"] = "Required evidence pending: " + "; ".join(details)
+    else:
+        result["eligibility_status"] = "pass"
+        result["final_decision"] = "eligible"
+        result["dataset_role"] = "unassigned"
+        result["final_decision_reason"] = (
+            "All required repository-level gates passed. "
+            f"Free-fix result remains {free_fix_status} "
+            f"({classification}) and is a screening signal only."
+        )
+
+    if (
+        result["eligibility_status"] != "pass"
+        and result.get("free_fix_status") == "pass"
+    ):
+        result["free_fix_classification"] = "inconclusive"
+        result["free_fix_screening_status"] = "unresolved"
+
+    return result
+
+
+def count_gate_statuses(rows: list[dict], field: str) -> dict[str, int]:
+    return {
+        status: sum(row.get(field) == status for row in rows)
+        for status in ("pass", "pending", "fail")
+    }
+
+
+def write_finalization_summary(
+    path: Path,
+    rows: list[dict],
+    final_rows: list[dict],
+    duplicate_count: int,
+    commit_conflict_count: int,
+    practice_project_count: int,
+) -> None:
+    gate_fields = [
+        "repo_url_status",
+        "pinned_commit_status",
+        "clean_checkout_status",
+        "project_structure_status",
+        "project_size_status",
+        "java8_status",
+        "jdk17_baseline_status",
+        "external_review_status",
+    ]
+    lines = [
+        "# Dataset Finalization Summary",
+        "",
+        f"- Candidate repositories reviewed: {len(rows)}",
+        f"- Selected final projects: {len(final_rows)}",
+        f"- Practice projects identified separately: {practice_project_count}",
+        f"- Duplicate repository identifiers: {duplicate_count}",
+        f"- Conflicting commit pins across evidence files: {commit_conflict_count}",
+        "",
+        "## Gate results",
+        "",
+        "| Gate | Pass | Pending | Fail |",
+        "| --- | ---: | ---: | ---: |",
+    ]
+
+    for field in gate_fields:
+        counts = count_gate_statuses(rows, field)
+        lines.append(
+            f"| {field} | {counts['pass']} | "
+            f"{counts['pending']} | {counts['fail']} |"
+        )
+
+    decisions = {
+        value: sum(row.get("final_decision") == value for row in rows)
+        for value in (
+            "selected",
+            "eligible",
+            "practice",
+            "pending",
+            "not_selected",
+        )
+    }
+    lines.extend([
+        "",
+        "",
+        "## Free-fix screening signals",
+        "",
+        f"- Easy-signal passes: {sum(row.get('free_fix_classification') == 'too_easy' for row in rows)}",
+        f"- Infrastructure-blocked/inconclusive: {sum(row.get('free_fix_classification') == 'infrastructure_blocked' for row in rows)}",
+        f"- Pending, not run, or otherwise inconclusive: {sum(row.get('free_fix_classification') == 'inconclusive' for row in rows)}",
+        "",
+        "Free-fix results are not an independent eligibility gate. The "
+        "too-easy classification does not exclude otherwise eligible "
+        "repositories; pending and infrastructure-blocked results remain "
+        "explicitly recorded.",
+        "",
+        "## Decision status",
+        "",
+        f"- Selected: {decisions['selected']}",
+        f"- Passed repository gates but not finalized: {decisions['eligible']}",
+        f"- Eligible practice-only projects: {decisions['practice']}",
+        f"- Pending required evidence: {decisions['pending']}",
+        f"- Excluded by a failed gate: {decisions['not_selected']}",
+        f"- Cohort threshold ({MIN_FINAL_PROJECTS}): "
+        f"{'met' if len(final_rows) >= MIN_FINAL_PROJECTS else 'below minimum'}",
+        "",
+        "## Selected final projects",
+        "",
+    ])
+
+    if final_rows:
+        lines.extend(
+            f"- `{row['repo']}` at `{row['base_commit']}`"
+            for row in final_rows
+        )
+    else:
+        lines.append("None passed all required repository-level gates.")
+
+    lines.extend([
+        "",
+        "## Projects not selected",
+        "",
+    ])
+
+    for row in rows:
+        if row.get("final_decision") != "selected":
+            lines.append(
+                f"- `{row.get('repo', '')}`: "
+                f"{row.get('final_decision_reason', 'No reason recorded.')}"
+            )
+
+    lines.extend([
+        "",
+        "## Free-fix interpretation",
+        "",
+        "- A recorded free-fix pass is treated as the study's `too_easy` "
+        "screening signal only; it does not exclude the repository.",
+        "- A failure reporting JaCoCo instrumentation with unsupported "
+        "class-file major version 61 is classified as "
+        "`infrastructure_blocked`; it is not counted as a meaningful "
+        "migration failure.",
+        "- Pending and `not_run` results remain unresolved. They do not "
+        "automatically include or exclude a repository.",
+        "",
+        "## Practice-project separation",
+        "",
+        f"Practice projects identified: {practice_project_count}. No candidate "
+        "repository was reclassified as practice based on pilot outcomes. "
+        "Practice repositories must be supplied separately from the final "
+        "candidate manifest.",
+        "",
+        "Pilot outcomes are not used to determine eligibility and are not "
+        "included in the final repository manifest.",
+    ])
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def make_final_manifest_row(row: dict, cohort_status: str) -> dict:
+    free_fix_status = get_value(row, "free_fix_status", default="not_run")
+    free_fix_classification = get_value(
+        row,
+        "free_fix_classification",
+        default="inconclusive",
+    )
+
+    if free_fix_classification == "infrastructure_blocked":
+        free_fix_interpretation = (
+            "Infrastructure/tooling failure; not treated as a migration failure."
+        )
+    elif free_fix_status == "pass":
+        free_fix_interpretation = (
+            "Passed free-fix screening; recorded as a signal, not an eligibility gate."
+        )
+    elif free_fix_status in {"pending", "not_run"}:
+        free_fix_interpretation = (
+            "Unresolved or not run; recorded as a signal, not an eligibility gate."
+        )
+    else:
+        free_fix_interpretation = (
+            "Recorded as a screening signal only; not used as an eligibility gate."
+        )
+
+    return {
+        "project_id": get_value(row, "repo"),
+        "path": get_value(row, "persistent_repo_path", "repository_path"),
+        "repository_url": get_value(row, "repo_url"),
+        "commit": get_value(row, "base_commit"),
+        "license": get_value(row, "license"),
+        "java8_status": get_value(row, "java8_status"),
+        "java8_evidence": get_value(row, "java8_evidence"),
+        "project_structure_status": get_value(row, "project_structure_status"),
+        "project_structure_evidence": get_value(row, "project_structure_notes"),
+        "project_size_status": get_value(row, "project_size_status"),
+        "project_size_evidence": get_value(row, "project_size_notes"),
+        "jdk17_baseline_status": get_value(row, "jdk17_baseline_status"),
+        "jdk17_build_status": get_value(row, "jdk17_build_status"),
+        "jdk17_compile_status": get_value(row, "jdk17_compile_status"),
+        "jdk17_test_status": get_value(row, "jdk17_test_status"),
+        "main_compile_status": get_value(row, "main_compile_status"),
+        "test_compile_status": get_value(row, "test_compile_status"),
+        "jdk17_build_seconds": get_value(row, "jdk17_build_seconds"),
+        "baseline_test_integrity_status": get_value(row, "baseline_test_integrity_status"),
+        "baseline_test_integrity_notes": get_value(row, "baseline_test_integrity_notes"),
+        "actual_tests_run": get_value(row, "actual_tests_run"),
+        "actual_test_failures": get_value(row, "actual_test_failures"),
+        "actual_test_errors": get_value(row, "actual_test_errors"),
+        "actual_tests_skipped": get_value(row, "actual_tests_skipped"),
+        "external_service_decision": get_value(row, "external_review_status"),
+        "external_service_indicators": get_value(row, "external_service_indicators"),
+        "external_service_notes": get_value(row, "external_review_notes"),
+        "free_fix_status": free_fix_status,
+        "free_fix_classification": free_fix_classification,
+        "free_fix_recorded_classification": get_value(
+            row,
+            "free_fix_recorded_classification",
+        ),
+        "free_fix_tests": get_value(row, "free_fix_tests"),
+        "free_fix_seconds": get_value(row, "free_fix_seconds"),
+        "free_fix_error": get_value(row, "free_fix_error"),
+        "free_fix_log_diagnosis": get_value(row, "free_fix_log_diagnosis"),
+        "free_fix_interpretation": free_fix_interpretation,
+        "cohort_status": cohort_status,
+        "selection_reason": (
+            "All required non-pilot eligibility gates passed and source "
+            "records agree on the pinned commit. Free-fix is recorded as a "
+            "screening signal only."
+        ),
+    }
+
+
 def main():
 
     parser = argparse.ArgumentParser(
         description=(
-            "Finalize the Java migration experiment dataset "
-            "using existing candidate repositories"
+            "Evaluate dataset eligibility using recorded evidence and "
+            "read-only local Git checks"
         )
     )
 
@@ -1052,8 +1875,20 @@ def main():
     parser.add_argument(
         "--repos-dir",
         type=Path,
-        default=Path("experiments/candidates"),
+        default=Path("experiments/candidate_repos"),
         help="Directory containing already-cloned candidate repositories",
+    )
+
+    parser.add_argument(
+        "--prefilter",
+        type=Path,
+        default=Path("data/prefiltered.csv"),
+    )
+
+    parser.add_argument(
+        "--screening",
+        type=Path,
+        default=Path("data/screening_test_results.csv"),
     )
 
     parser.add_argument(
@@ -1063,9 +1898,10 @@ def main():
     )
 
     parser.add_argument(
-        "--pilot-csv",
+        "--practice-manifest",
         type=Path,
-        default=Path("data/person1_pilot_results.csv"),
+        default=Path("experiments/pilot_projects.csv"),
+        help="Optional local project manifest whose projects must remain practice-only",
     )
 
     parser.add_argument(
@@ -1075,222 +1911,232 @@ def main():
     )
 
     parser.add_argument(
+        "--previous-audit",
+        type=Path,
+        default=None,
+        help="Prior audit whose reviewed notes/statuses should be preserved; may be omitted or missing",
+    )
+
+    parser.add_argument(
         "--final-output",
         type=Path,
         default=Path("data/final_experiment_repos.csv"),
     )
 
     parser.add_argument(
-        "--timeout",
-        type=int,
-        default=300,
-    )
-
-    parser.add_argument(
-        "--max-easy",
-        type=int,
-        default=2,
-        help="Maximum number of free-fix-easy projects to retain",
+        "--summary-output",
+        type=Path,
+        default=Path("data/finalization_summary.md"),
     )
 
     args = parser.parse_args()
 
-    # -----------------------------------------------------
-    # Load candidate CSV
-    # -----------------------------------------------------
-
     candidates = read_csv(args.input)
-
-    print("=" * 70)
-    print("FINAL JAVA MIGRATION DATASET VALIDATION")
-    print("=" * 70)
-
-    print(f"Rows loaded: {len(candidates)}")
-    print(f"Existing repositories directory: {args.repos_dir.resolve()}")
-
-    # If screening recommendation exists, only process passing rows.
-    if candidates and "screening_recommendation" in candidates[0]:
-
-        candidates = [
-            row for row in candidates
-            if get_value(
-                row,
-                "screening_recommendation",
-            ).lower().startswith("passes")
-        ]
-
-    print(f"Eligible screening candidates: {len(candidates)}")
-
     if not candidates:
-        print("No eligible candidates found.")
-        return 1
+        raise ValueError(f"No candidate rows found in {args.input}")
 
-    # -----------------------------------------------------
-    # Prepare external review and load other inputs
-    # -----------------------------------------------------
+    prefilter_rows = read_csv(args.prefilter)
+    screening_rows = read_csv(args.screening)
+    review_rows = read_csv(args.external_review)
+    previous_audit = (
+        read_csv(args.previous_audit)
+        if args.previous_audit is not None and args.previous_audit.exists()
+        else []
+    )
+    practice_keys = set()
+    if args.practice_manifest.exists():
+        practice_rows = read_csv(args.practice_manifest)
+        practice_keys = {
+            get_value(item, "project_id", "repo", "repository").lower()
+            for item in practice_rows
+            if get_value(item, "project_id", "repo", "repository")
+        }
 
-    prepare_external_review_template(
-        candidates,
-        args.external_review,
+    candidate_index = index_by_repo(candidates)
+    prefilter_index = index_by_repo(prefilter_rows)
+    screening_index = index_by_repo(screening_rows)
+    review_index = index_by_repo(review_rows)
+    audit_index = index_by_repo(previous_audit)
+
+    all_evidence = (
+        candidates
+        + prefilter_rows
+        + screening_rows
+        + review_rows
+        + previous_audit
+    )
+    commits_by_repo: dict[str, set[str]] = {}
+    for evidence in all_evidence:
+        repo = get_value(evidence, "repo", "repository").lower()
+        commit = get_value(evidence, "base_commit", "commit").lower()
+        if repo and commit:
+            commits_by_repo.setdefault(repo, set()).add(commit)
+
+    conflicting_repos = {
+        repo: commits
+        for repo, commits in commits_by_repo.items()
+        if len(commits) > 1
+    }
+    duplicate_count = sum(
+        len(rows) > 1
+        for rows in candidate_index.values()
     )
 
-    external = load_external_reviews(args.external_review)
-    pilot = load_pilot_results(args.pilot_csv)
-
-    if not pilot:
-        print(
-            "\nWARNING: Person 1 pilot results were not found. "
-            "Pilot gates will remain pending.",
-            flush=True,
-        )
-
-    # -----------------------------------------------------
-    # Validate candidates
-    # -----------------------------------------------------
-
     audit = []
-
-    for index, row in enumerate(candidates, start=1):
-
+    for row in candidates:
         repo = get_value(row, "repo", "repository")
+        key = repo.lower()
+        commit = get_value(row, "base_commit", "commit").lower()
 
-        print(
-            f"\n[{index}/{len(candidates)}] {repo}",
-            flush=True,
+        prior_rows = audit_index.get(key, [])
+        previous = next(
+            (
+                item for item in prior_rows
+                if get_value(item, "base_commit", "commit").lower() == commit
+            ),
+            prior_rows[0] if prior_rows else {},
         )
 
-        try:
+        # Keep recorded review, free-fix, Java 8, and pilot evidence while
+        # taking the repository metrics from their current evidence files.
+        merged = dict(row)
+        if (
+            key in practice_keys
+            or get_value(row, "manual_split", "dataset_role").lower()
+            in {"practice", "practice_project"}
+        ):
+            merged["manual_split"] = "practice"
+            merged["dataset_role"] = "practice"
+        preserved_fields = {
+            "repo_url",
+            "java8_status",
+            "java8_evidence",
+            "external_service_indicators",
+            "free_fix_status",
+            "free_fix_classification",
+            "free_fix_tests",
+            "free_fix_seconds",
+            "free_fix_error",
+            "a1_pilot_status",
+            "a2_pilot_status",
+            "a3_pilot_status",
+            "pilot_status",
+        }
+        for field, value in previous.items():
+            if value is not None and str(value).strip():
+                if field in preserved_fields or not str(merged.get(field, "")).strip():
+                    merged[field] = value
 
-            result = validate_candidate(
-                row=row,
-                pilot=pilot,
-                external=external,
-                repos_dir=args.repos_dir,
-                timeout=args.timeout,
+        repo_path = get_value(
+            merged,
+            "persistent_repo_path",
+            default=str(args.repos_dir / safe_repo_name(repo)),
+        )
+        merged["persistent_repo_path"] = repo_path
+
+        result = evaluate_candidate_evidence(
+            row=merged,
+            previous=previous,
+            prefilter_rows=prefilter_index.get(key, []),
+            screening_rows=screening_index.get(key, []),
+            review_rows=review_index.get(key, []),
+            prefilter_index=prefilter_index,
+            screening_index=screening_index,
+            audit_index=audit_index,
+        )
+
+        if key in conflicting_repos:
+            result["pinned_commit_status"] = "fail"
+            result["pin_conflict_notes"] = (
+                "Conflicting commits across candidate, prefilter, "
+                "screening, review, or audit evidence: "
+                + ", ".join(sorted(conflicting_repos[key]))
             )
-
-        except Exception as exc:
-
-            result = {
-                field: ""
-                for field in AUDIT_FIELDS
-            }
-
-            result.update({
-                "repo": repo,
-                "base_commit": get_value(row, "base_commit"),
-                "final_decision": "not_selected",
-                "final_decision_reason": (
-                    f"Unexpected error: {type(exc).__name__}: {exc}"
-                ),
-            })
+            result["eligibility_status"] = "excluded"
+            result["final_decision"] = "not_selected"
+            result["dataset_role"] = "excluded"
+            result["final_decision_reason"] = (
+                "Required gate failed: pinned_commit_status: "
+                + result["pin_conflict_notes"]
+            )
 
         audit.append(result)
 
-        print(
-            "  Java 8:", result.get("java8_status"),
-            "| External:", result.get("external_review_status"),
-            "| Free fix:", result.get("free_fix_status"),
-            "| Pilot:", result.get("pilot_status"),
-            "| Decision:", result.get("final_decision"),
-            flush=True,
-        )
-
-        # Save a checkpoint after every repository.
-        write_csv(
-            args.audit_output,
-            audit,
-            AUDIT_FIELDS,
-        )
-
-    # -----------------------------------------------------
-    # Apply maximum free-fix-easy project limit
-    # -----------------------------------------------------
-
-    easy_count = 0
-    final_rows = []
-
+    practice_project_count = 0
     for row in audit:
-
-        if row["final_decision"] != "selected":
+        if row.get("eligibility_status") != "pass":
             continue
+        if get_value(row, "manual_split", "dataset_role").lower() in {
+            "practice", "practice_project",
+        }:
+            row["final_decision"] = "practice"
+            row["dataset_role"] = "practice"
+            row["final_decision_reason"] = (
+                "Eligible repository retained for practice/pilot work; "
+                "practice projects are excluded from the final evaluation manifest."
+            )
+            practice_project_count += 1
 
-        if row["free_fix_classification"] == "too_easy":
+    eligible = [
+        row for row in audit
+        if row.get("eligibility_status") == "pass"
+        and row.get("final_decision") != "practice"
+    ]
 
-            if easy_count >= args.max_easy:
+    unique_eligible = []
+    seen_repos = set()
+    for row in eligible:
+        key = row["repo"].lower()
+        if key in seen_repos:
+            row["final_decision"] = "not_selected"
+            row["dataset_role"] = "duplicate"
+            row["final_decision_reason"] = (
+                "Duplicate candidate row; only one row per distinct "
+                "repository can enter the final cohort."
+            )
+            continue
+        seen_repos.add(key)
+        unique_eligible.append(row)
 
-                row["final_decision"] = "not_selected"
-
-                row["final_decision_reason"] = (
-                    "Excluded: maximum number of free-fix-easy "
-                    "projects already selected"
-                )
-
-                continue
-
-            easy_count += 1
-
-        final_rows.append(row)
-
-    # -----------------------------------------------------
-    # Save final audit and final dataset
-    # -----------------------------------------------------
-
-    write_csv(
-        args.audit_output,
-        audit,
-        AUDIT_FIELDS,
+    final_rows = unique_eligible
+    cohort_status = (
+        "minimum_met"
+        if len(final_rows) >= MIN_FINAL_PROJECTS
+        else "below_minimum"
     )
+    for row in final_rows:
+        row["final_decision"] = "selected"
+        row["dataset_role"] = "final"
+        row["final_decision_reason"] = (
+            "All required non-pilot gates passed; free-fix is a screening "
+            "signal only."
+        )
 
-    write_csv(
-        args.final_output,
-        final_rows,
-        AUDIT_FIELDS,
+    write_csv(args.audit_output, audit, AUDIT_FIELDS)
+    manifest_rows = [
+        make_final_manifest_row(row, cohort_status)
+        for row in final_rows
+    ]
+    write_csv(args.final_output, manifest_rows, FINAL_FIELDS)
+    write_finalization_summary(
+        path=args.summary_output,
+        rows=audit,
+        final_rows=final_rows,
+        duplicate_count=duplicate_count,
+        commit_conflict_count=len(conflicting_repos),
+        practice_project_count=practice_project_count,
     )
-
-    # -----------------------------------------------------
-    # Summary
-    # -----------------------------------------------------
-
-    selected_count = sum(
-        row["final_decision"] == "selected"
-        for row in audit
-    )
-
-    rejected_count = sum(
-        row["final_decision"] == "not_selected"
-        for row in audit
-    )
-
-    print("\n" + "=" * 70)
-    print("FINALIZATION COMPLETE")
-    print("=" * 70)
 
     print(f"Candidates reviewed: {len(candidates)}")
-    print(f"Selected: {selected_count}")
-    print(f"Not selected: {rejected_count}")
-    print(f"Free-fix-easy projects retained: {easy_count}")
+    print(f"Distinct repository identifiers: {len(candidate_index)}")
+    print(f"Duplicate candidate identifiers: {duplicate_count}")
+    print(f"Repositories with conflicting commits: {len(conflicting_repos)}")
+    print(f"Fully eligible unique projects: {len(unique_eligible)}")
+    print(f"Cohort threshold status: {cohort_status}")
+    print(f"Final projects selected: {len(final_rows)}")
     print(f"Audit CSV: {args.audit_output.resolve()}")
     print(f"Final dataset CSV: {args.final_output.resolve()}")
-
-    if len(final_rows) < 6:
-
-        print(
-            "\nWARNING: Fewer than six repositories passed. "
-            "Do not freeze the dataset yet."
-        )
-
-    else:
-
-        print(
-            "\nThe minimum six-repository threshold has been reached. "
-            "Review the audit before freezing the dataset."
-        )
-
-    print(
-        "\nNOTE: Original candidate repositories were not cloned, "
-        "deleted, checked out, or modified by this script."
-    )
+    print(f"Summary: {args.summary_output.resolve()}")
 
     return 0
 

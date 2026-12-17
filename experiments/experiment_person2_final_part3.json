@@ -1,0 +1,15 @@
+{
+  "experiment_id": "person2-mixed-final-part3-2026-12-14",
+  "project_manifest": "../data/final_experiment_repos_part3.csv",
+  "approaches": [
+    "A1",
+    "A2",
+    "A3"
+  ],
+  "repetitions": 3,
+  "first_run_no": 1,
+  "output_root": "../results",
+  "knowledge_token_budget": 3000,
+  "max_migration_attempts": 4,
+  "gemini_model": "gemini-3.8-flash"
+}

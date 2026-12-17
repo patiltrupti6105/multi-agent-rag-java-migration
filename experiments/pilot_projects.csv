@@ -1,0 +1,4 @@
+﻿project_id,path,repository_url,commit
+0x100/n-loops,D:\Projects\Skill_project\multi-agent-rag-java-migration\experiments\candidate_repos\0x100_n-loops,https://github.com/0x100/n-loops.git,3b5939a7c653aae971535ae15fc5bb16f8e43a4d
+BastiaanJansen/jwt-java,D:\Projects\Skill_project\multi-agent-rag-java-migration\experiments\candidate_repos\BastiaanJansen_jwt-java,https://github.com/BastiaanJansen/jwt-java.git,6fd4b8c9bc0be0553e46ba490a22088a49517b58
+assertj/assertj-guava,D:\Projects\Skill_project\multi-agent-rag-java-migration\experiments\candidate_repos\assertj_assertj-guava,https://github.com/assertj/assertj-guava.git,2e5bfa78adae4e06a71681b6ab725fdf1ed761d4

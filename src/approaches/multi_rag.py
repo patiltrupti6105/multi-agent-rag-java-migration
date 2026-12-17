@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from src.agents.common import agent_token_metrics
+from src.llm.errors import GeminiDailyQuotaExceeded
 from src.migration import engine
 from src.rag.retriever import Retriever
 
@@ -172,6 +173,8 @@ def run_multi_rag_migration(
         result = _assemble_result(result, final_state)
         result["status"] = str(final_state.get("terminal_status") or "graph_error")
         result["error"] = final_state.get("terminal_error")
+    except GeminiDailyQuotaExceeded:
+        raise
     except Exception as error:
         result = _assemble_result(result, state)
         result["status"] = "graph_error"
