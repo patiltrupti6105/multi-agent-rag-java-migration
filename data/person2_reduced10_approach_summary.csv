@@ -1,0 +1,4 @@
+approach,run_count,recorded_success_count,recorded_success_rate,validation_pass_count,elapsed_n,elapsed_mean_seconds,elapsed_median_seconds,elapsed_min_seconds,elapsed_max_seconds,maven_n,maven_mean_seconds,llm_calls_n,llm_calls_mean,llm_calls_median,tokens_n,tokens_missing,tokens_mean_when_recorded
+A1,18,18,1.0,18,18,386.4826752222222,262.8203565,78.461384,1762.222909,18,62.63272827777778,18,1.5,1.0,14,4,38825.5
+A2,18,18,1.0,18,18,245.3964033888889,221.43882250000001,57.170408,443.573654,18,52.419401388888886,18,1.2222222222222223,1.0,15,3,34248.73333333333
+A3,18,18,1.0,18,18,789.4662241111112,435.93289,130.699491,3826.876571,18,65.31653361111111,18,4.111111111111111,3.0,12,6,72315.66666666667
